@@ -181,14 +181,26 @@
 .folha__acoes--cheias .botao { flex: 1; }
 .folha .aviso { margin: var(--espaco-3) 0 0; }
 
-/* ---------- Telas de conta ---------- */
-.tela-conta { max-width: 28rem; padding-top: var(--espaco-6); }
-.tela-conta__marca { margin: 0 0 var(--espaco-5); font: var(--texto-titulo); font-weight: 700; letter-spacing: 0.01em; color: var(--cor-recipiente-primario); }
-.tela-conta__titulo { margin-bottom: var(--espaco-5); }
-.tela-conta form .botao--bloco { margin-top: var(--espaco-2); }
+/* ---------- Telas de conta: verde-escuro do logo da PIBSC, título branco no centro ---------- */
+.tela-conta {
+  min-height: 100vh; display: flex; flex-direction: column;
+  background: #04422c; color: #ffffff;
+}
+.tela-conta__topo { padding: calc(var(--espaco-6) + var(--espaco-4)) var(--espaco-4) var(--espaco-6); text-align: center; }
+.tela-conta__marca { margin: 0 0 var(--espaco-3); font: 700 1.75rem/2rem var(--fonte); letter-spacing: 0.02em; color: #9dfbcb; }
+.tela-conta__titulo { margin: 0; font: 400 2rem/2.5rem var(--fonte); color: #ffffff; }
+main.tela-conta__cartao {
+  flex: 1; width: 100%; max-width: none; margin: 0;
+  padding: var(--espaco-5) var(--espaco-4) var(--espaco-6);
+  background: var(--cor-fundo); color: var(--cor-texto);
+  border-radius: var(--raio-xg) var(--raio-xg) 0 0;
+}
+.tela-conta__cartao > form, .tela-conta__cartao > p, .tela-conta__cartao > .aviso,
+.tela-conta__cartao > .botao, .tela-conta__cartao > .tela-conta__links { max-width: 28rem; margin-left: auto; margin-right: auto; }
+.tela-conta__cartao > p { text-align: center; }
+.tela-conta__cartao form .botao--bloco { margin-top: var(--espaco-2); }
 .tela-conta__links { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1); margin-top: var(--espaco-4); }
-.tela-conta > .botao--texto { margin-top: var(--espaco-2); }
-@media (prefers-color-scheme: dark) { .tela-conta__marca { color: var(--cor-primaria); } }
+.tela-conta__cartao > .botao { margin-top: var(--espaco-2); }
 
 /* ---------- Telas largas (tablet e PC: o pessoal também ensaia em casa) ----------
    Classes de janela do M3: compacta < 600px, média 600–839px, expandida ≥ 840px. */
@@ -214,9 +226,11 @@
   }
   .folha__alca { display: none; }
 
-  .tela-conta {
-    margin-top: 8vh; padding: var(--espaco-6);
-    background: var(--cor-superficie-baixa); border-radius: var(--raio-xg);
+  .tela-conta { align-items: center; justify-content: center; padding: var(--espaco-6) var(--espaco-4); }
+  .tela-conta__topo { padding: 0 0 var(--espaco-5); }
+  main.tela-conta__cartao {
+    flex: none; max-width: 30rem; padding: var(--espaco-6) var(--espaco-5);
+    border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
   }
 }
 
