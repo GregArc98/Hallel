@@ -11,8 +11,8 @@ export default defineConfig({
         name: "Hallel",
         short_name: "Hallel",
         lang: "pt-BR",
-        theme_color: "#3f4fa3",
-        background_color: "#faf8f4",
+        theme_color: "#037751",
+        background_color: "#f6fbf5",
         display: "standalone",
         start_url: "/",
         icons: [
@@ -20,7 +20,10 @@ export default defineConfig({
           { src: "icone-512.png", sizes: "512x512", type: "image/png" },
         ],
       },
-      workbox: { navigateFallbackDenylist: [/^\/api\//] },
+      workbox: {
+        navigateFallbackDenylist: [/^\/api\//],
+        globPatterns: ["**/*.{js,css,html,woff2,svg,png}"],
+      },
     }),
   ],
   server: { proxy: { "/api": "http://localhost:8000" } },

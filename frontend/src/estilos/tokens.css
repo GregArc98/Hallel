@@ -1,15 +1,20 @@
-/* Tokens do Hallel. Escolhas: azul-índigo calmo, fundo quente, texto quase preto.
-   Contrastes (AA, medidos): texto/fundo >= 14:1; primária/branco-quente ~7:1;
-   erro/fundo >= 6:1. Fonte do sistema (sem download, carrega rápido, familiar). */
+/* Tokens do Hallel: Material 3, esquema Fidelity com semente #037751 (verde do logo da PIBSC),
+   gerado com @material/material-color-utilities. Escuro = neutro do M3.
+   O vermelho do tom (--cor-tom) é o da cruz da igreja. Spec, seção 11. */
 :root {
   color-scheme: light dark;
 
-  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte: "Roboto Flex Variable", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
   --fonte-base: 18px;
-  --fonte-pequena: 1rem;
-  --fonte-titulo: 1.5rem;
-  --fonte-titulo-grande: 2rem;
-  --altura-linha: 1.55;
+
+  /* Escala de tipo do M3, um passo acima: tamanho / altura de linha / peso */
+  --texto-tela: 400 1.75rem/2.25rem var(--fonte);       /* 28/36 */
+  --texto-titulo: 500 1.375rem/1.75rem var(--fonte);    /* 22/28 */
+  --texto-subtitulo: 500 1.125rem/1.625rem var(--fonte);/* 18/26 */
+  --texto-corpo: 400 1.125rem/1.625rem var(--fonte);    /* 18/26 */
+  --texto-apoio: 400 1rem/1.375rem var(--fonte);        /* 16/22 */
+  --texto-rotulo: 500 1rem/1.375rem var(--fonte);       /* 16/22 */
+  --texto-pequeno: 500 0.8125rem/1.125rem var(--fonte); /* 13/18 */
 
   --espaco-1: 0.25rem;
   --espaco-2: 0.5rem;
@@ -17,43 +22,66 @@
   --espaco-4: 1rem;
   --espaco-5: 1.5rem;
   --espaco-6: 2rem;
-  --espaco-7: 3rem;
 
-  --alvo-minimo: 3rem; /* 3rem x 18px = 54px, acima dos 48px exigidos */
-  --raio: 0.625rem;
+  --alvo-minimo: 48px;
+  --raio-p: 8px;
+  --raio-m: 12px;
+  --raio-g: 16px;
+  --raio-xg: 28px;
   --largura-conteudo: 36rem;
 
-  --cor-fundo: #faf8f4;
-  --cor-superficie: #ffffff;
-  --cor-texto: #1f2430;
-  --cor-texto-suave: #4a5163;
-  --cor-borda: #8a90a3;
-  --cor-primaria: #3f4fa3;
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --sombra-3: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
+  --curva-entrada: cubic-bezier(0.2, 0, 0, 1);
+
+  --cor-primaria: #005c3d;
   --cor-sobre-primaria: #ffffff;
-  --cor-primaria-forte: #323f86;
-  --cor-foco: #1b6ef3;
-  --cor-erro: #b3261e;
-  --cor-erro-fundo: #fdeceb;
+  --cor-recipiente-primario: #037751;
+  --cor-sobre-recipiente-primario: #ffffff;
+  --cor-sobre-recipiente-primario-suave: #b7f5d6;
+  --cor-recipiente-secundario: #c3e8d2;
+  --cor-sobre-recipiente-secundario: #1d3a2b;
+  --cor-fundo: #f6fbf5;
+  --cor-superficie-baixa: #f0f5ef;
+  --cor-superficie-media: #ebefe9;
+  --cor-superficie-alta: #e5e9e4;
+  --cor-superficie-mais-alta: #dfe4de;
+  --cor-texto: #181d1a;
+  --cor-texto-suave: #3e4942;
+  --cor-contorno: #6e7a72;
+  --cor-contorno-suave: #bec9c0;
+  --cor-erro: #ba1a1a;
+  --cor-sobre-erro: #ffffff;
+  --cor-recipiente-erro: #ffdad6;
+  --cor-sobre-recipiente-erro: #93000a;
+  --cor-tom: #c00002;
   --cor-sucesso: #1d6b3a;
   --cor-sucesso-fundo: #e8f5ec;
-  --cor-info-fundo: #eceefa;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --cor-fundo: #14171f;
-    --cor-superficie: #1d212c;
-    --cor-texto: #eceef4;
-    --cor-texto-suave: #b4bacb;
-    --cor-borda: #7b8296;
-    --cor-primaria: #aeb8f5;
-    --cor-sobre-primaria: #14171f;
-    --cor-primaria-forte: #c6cdf8;
-    --cor-foco: #8fb8ff;
+    --cor-primaria: #7bd9ab;
+    --cor-sobre-primaria: #003824;
+    --cor-recipiente-secundario: #2f503f;
+    --cor-sobre-recipiente-secundario: #c3e8d2;
+    --cor-fundo: #101411;
+    --cor-superficie-baixa: #181d1a;
+    --cor-superficie-media: #1c211d;
+    --cor-superficie-alta: #262b28;
+    --cor-superficie-mais-alta: #313632;
+    --cor-texto: #dfe4de;
+    --cor-texto-suave: #bec9c0;
+    --cor-contorno: #88948b;
+    --cor-contorno-suave: #3e4942;
     --cor-erro: #ffb4ab;
-    --cor-erro-fundo: #3a1d1b;
+    --cor-sobre-erro: #690005;
+    --cor-recipiente-erro: #93000a;
+    --cor-sobre-recipiente-erro: #ffdad6;
+    --cor-tom: #ff5542;
     --cor-sucesso: #8fd9a8;
     --cor-sucesso-fundo: #172a1f;
-    --cor-info-fundo: #232845;
+    --sombra-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 1px 3px 1px rgb(0 0 0 / 0.3);
+    --sombra-3: 0 1px 3px rgb(0 0 0 / 0.5), 0 4px 8px 3px rgb(0 0 0 / 0.3);
   }
 }

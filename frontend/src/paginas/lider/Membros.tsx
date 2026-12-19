@@ -186,19 +186,19 @@ export function Membros() {
                   <div className="acoes">
                     <Botao aria-label={`Salvar funções de ${m.pessoa.nome}`} disabled={marcadas(m).length === 0 || ocupada(`salvar-${m.id}`)}
                       onClick={() => salvarFuncoes(m)}>Salvar</Botao>
-                    <Botao variante="secundario" onClick={() => setEditando(null)}>Cancelar</Botao>
+                    <Botao variante="contorno" onClick={() => setEditando(null)}>Cancelar</Botao>
                   </div>
                 </>
               ) : (
                 <div className="acoes">
-                  <Botao variante="secundario" aria-label={`Editar funções de ${m.pessoa.nome}`}
+                  <Botao variante="contorno" aria-label={`Editar funções de ${m.pessoa.nome}`}
                     onClick={() => { setEscolhas({ ...escolhas, [m.id]: m.funcoes.map((f) => f.id) }); setEditando(m.id); }}>
                     Editar funções
                   </Botao>
-                  <Botao variante="secundario" aria-label={`Gerar link de senha de ${m.pessoa.nome}`}
+                  <Botao variante="contorno" aria-label={`Gerar link de senha de ${m.pessoa.nome}`}
                     disabled={ocupada(`link-${m.id}`)} onClick={() => gerarLinkSenha(m)}>Gerar link de senha</Botao>
                   {m.pessoa.id !== eu?.pessoa.id && (
-                    <Botao variante="secundario" aria-label={`Remover ${m.pessoa.nome}`}
+                    <Botao variante="contorno" aria-label={`Remover ${m.pessoa.nome}`}
                       disabled={ocupada(`remover-${m.id}`)} onClick={() => remover(m)}>Remover</Botao>
                   )}
                 </div>
@@ -227,7 +227,7 @@ export function Membros() {
         <p className="quebra">{linkConvite}</p>
         <div className="acoes">
           <Botao onClick={compartilhar}>Compartilhar convite</Botao>
-          <Botao variante="secundario" disabled={ocupada("codigo")} onClick={novoCodigo}>Gerar novo código</Botao>
+          <Botao variante="contorno" disabled={ocupada("codigo")} onClick={novoCodigo}>Gerar novo código</Botao>
         </div>
         {mostrar("convite")}
       </section>

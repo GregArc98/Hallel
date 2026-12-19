@@ -69,7 +69,7 @@ export function RedefinirSenha() {
           ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)} />
         <Campo rotulo="Repetir a senha" type={tipo} autoComplete="new-password" required value={repetida}
           onChange={(e) => setRepetida(e.target.value)} />
-        <Botao variante="secundario" aria-pressed={mostrar} onClick={() => setMostrar(!mostrar)}>
+        <Botao variante="contorno" aria-pressed={mostrar} onClick={() => setMostrar(!mostrar)}>
           Mostrar senha
         </Botao>
         <Botao type="submit" bloco disabled={enviando}>Salvar nova senha</Botao>

@@ -19,5 +19,5 @@ export function BotaoSair() {
     }
   }
 
-  return <Botao variante="secundario" bloco disabled={saindo} onClick={aoClicar}>Sair</Botao>;
+  return <Botao variante="contorno" bloco disabled={saindo} onClick={aoClicar}>Sair</Botao>;
 }

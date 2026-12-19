@@ -48,7 +48,7 @@ export function Cadastro() {
           onChange={(e) => setEmail(e.target.value)} />
         <Campo rotulo="Senha" type={mostrar ? "text" : "password"} autoComplete="new-password" required
           ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)} />
-        <Botao variante="secundario" aria-pressed={mostrar} onClick={() => setMostrar(!mostrar)}>
+        <Botao variante="contorno" aria-pressed={mostrar} onClick={() => setMostrar(!mostrar)}>
           Mostrar senha
         </Botao>
         <Campo rotulo="Data de nascimento" type="date" required value={nascimento}
