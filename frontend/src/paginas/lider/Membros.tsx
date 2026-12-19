@@ -3,47 +3,36 @@ import { Navigate } from "react-router-dom";
 import { api, ApiErro, type Funcao, type Membro } from "../../api/cliente";
 import { Aviso } from "../../componentes/Aviso";
 import { Botao } from "../../componentes/Botao";
+import { Casca } from "../../componentes/Casca";
+import { Dialogo } from "../../componentes/Dialogo";
+import { FiltroFuncoes } from "../../componentes/FiltroFuncoes";
+import { Folha } from "../../componentes/Folha";
+import { Icone } from "../../componentes/Icone";
+import { MenuAcoes, type ItemAcao } from "../../componentes/MenuAcoes";
 import { useSessao } from "../../sessao/SessaoContexto";
 import { copiar } from "../../util/areaTransferencia";
+import { iniciais, primeiroNome } from "../../util/nomes";
 
 type Dados = { codigo: string; funcoes: Funcao[]; pendentes: Membro[]; ativos: Membro[] };
 type Aviso_ = { tipo: "erro" | "sucesso"; texto: string };
+type Confirmacao = { tipo: "recusar" | "remover"; membro: Membro } | { tipo: "codigo" } | null;
+type FolhaAberta = { tipo: "funcoes" | "link"; membro: Membro } | null;
 
 const nomesDasFuncoes = (m: Membro) => m.funcoes.map((f) => f.nome).join(", ") || "Sem funções";
-const primeiroNome = (nome: string) => nome.trim().split(/\s+/)[0];
 const dataBr = (iso: string) => iso.split("-").reverse().join("/");
-
-function Funcoes({ legenda, funcoes, marcadas, aoMudar }: {
-  legenda: string; funcoes: Funcao[]; marcadas: number[]; aoMudar(ids: number[]): void;
-}) {
-  return (
-    <fieldset className="funcoes">
-      <legend>{legenda}</legend>
-      {funcoes.map((f) => (
-        <label key={f.id}>
-          <input type="checkbox" checked={marcadas.includes(f.id)}
-            onChange={(e) => {
-              const novas = e.target.checked ? [...marcadas, f.id] : marcadas.filter((i) => i !== f.id);
-              aoMudar(funcoes.filter((x) => novas.includes(x.id)).map((x) => x.id)); // na ordem da lista
-            }} />
-          {f.nome}
-        </label>
-      ))}
-    </fieldset>
-  );
-}
 
 export function Membros() {
   const { eu, carregando } = useSessao();
   const ministerio = eu?.ministerios.find((m) => m.papel === "lider" && m.status === "ativo");
   const id = ministerio?.id;
   const [dados, setDados] = useState<Dados | null>(null);
-  // Avisos ficam junto de quem os causou: "geral", "convite" ou "membro-<id>".
+  // Avisos ficam junto de quem os causou: "geral", "convite", "membro-<id>" ou "link-<id>".
   const [avisos, setAvisos] = useState<Record<string, Aviso_>>({});
   const [ocupadas, setOcupadas] = useState<string[]>([]); // ações em andamento, ex.: "aprovar-21"
   const emAndamento = useRef(new Set<string>());
   const [escolhas, setEscolhas] = useState<Record<number, number[]>>({}); // pendentes e edição, por membro
-  const [editando, setEditando] = useState<number | null>(null);
+  const [folha, setFolha] = useState<FolhaAberta>(null);
+  const [confirmacao, setConfirmacao] = useState<Confirmacao>(null);
   const [links, setLinks] = useState<Record<number, string>>({});
 
   const carregar = useCallback(async () => {
@@ -65,10 +54,13 @@ export function Membros() {
     });
   }, []);
 
-  /** Roda uma ação uma vez por vez (cliques duplos são ignorados) e põe o erro junto de `chave`. */
+  /**
+   * Roda uma ação uma vez por vez (cliques duplos são ignorados) e põe o erro junto de `chave`.
+   * Devolve false quando a ação já estava em andamento e não rodou de novo.
+   */
   const tentar = useCallback(async (chave: string, acao: () => Promise<void>, trava?: string) => {
     if (trava) {
-      if (emAndamento.current.has(trava)) return;
+      if (emAndamento.current.has(trava)) return false;
       emAndamento.current.add(trava);
       setOcupadas([...emAndamento.current]);
     }
@@ -83,6 +75,7 @@ export function Membros() {
         setOcupadas([...emAndamento.current]);
       }
     }
+    return true;
   }, [avisar]);
 
   useEffect(() => {
@@ -94,32 +87,36 @@ export function Membros() {
 
   if (carregando) return <p role="status">Carregando…</p>;
   if (!ministerio) return <Navigate to="/" replace />;
-  if (!dados) return avisos.geral ? <main>{mostrar("geral")}</main> : <p role="status">Carregando…</p>;
+  if (!dados) {
+    return <Casca titulo="Ministério">{avisos.geral ? mostrar("geral") : <p role="status">Carregando…</p>}</Casca>;
+  }
 
   const base = `/ministerios/${ministerio.id}`;
   const linkConvite = `${window.location.origin}/convite/${dados.codigo}`;
   const marcadas = (m: Membro) => escolhas[m.id] ?? [];
-
   const chaveDe = (m: Membro) => `membro-${m.id}`;
+
   const aprovar = (m: Membro) => tentar(chaveDe(m), async () => {
     await api(`${base}/membros/${m.id}/aprovar`, { metodo: "POST", corpo: { funcao_ids: marcadas(m) } });
     await carregar();
   }, `aprovar-${m.id}`);
   const salvarFuncoes = (m: Membro) => tentar(chaveDe(m), async () => {
     await api(`${base}/membros/${m.id}/funcoes`, { metodo: "PUT", corpo: { funcao_ids: marcadas(m) } });
-    setEditando(null);
+    setFolha(null);
     await carregar();
   }, `salvar-${m.id}`);
-  const remover = (m: Membro) => {
-    if (!window.confirm(`Remover ${m.pessoa.nome} do ministério?`)) return;
-    return tentar(chaveDe(m), async () => {
+  /** Recusar um pendente e remover um ativo usam a mesma rota. */
+  const tirar = async (m: Membro) => {
+    const rodou = await tentar(chaveDe(m), async () => {
       await api(`${base}/membros/${m.id}`, { metodo: "DELETE" });
       await carregar();
     }, `remover-${m.id}`);
+    if (rodou) setConfirmacao(null);
   };
   const gerarLinkSenha = (m: Membro) => tentar(chaveDe(m), async () => {
     const r = await api<{ url: string }>(`${base}/membros/${m.id}/link-senha`, { metodo: "POST" });
     setLinks((atual) => ({ ...atual, [m.id]: r.url }));
+    setFolha({ tipo: "link", membro: m });
   }, `link-${m.id}`);
   const copiarLink = async (chave: string, url: string) => {
     const ok = await copiar(url);
@@ -140,82 +137,118 @@ export function Membros() {
     }
     await copiarLink("convite", linkConvite);
   };
-  const novoCodigo = () => {
-    if (!window.confirm("O código atual vai parar de funcionar.")) return;
-    return tentar("convite", async () => {
+  const novoCodigo = async () => {
+    const rodou = await tentar("convite", async () => {
       await api(`${base}/codigo-convite`, { metodo: "POST" });
       await carregar();
     }, "codigo");
+    if (rodou) setConfirmacao(null);
+  };
+
+  const confirmando = (tipo: "recusar" | "remover", m: Membro) =>
+    confirmacao !== null && confirmacao.tipo === tipo && confirmacao.membro.id === m.id;
+  const folhaDe = (tipo: "funcoes" | "link", m: Membro) => folha !== null && folha.tipo === tipo && folha.membro.id === m.id;
+
+  const acoesDe = (m: Membro): ItemAcao[] => {
+    const itens: ItemAcao[] = [
+      { texto: "Editar funções", icone: "edit", aoEscolher: () => {
+        setEscolhas({ ...escolhas, [m.id]: m.funcoes.map((f) => f.id) });
+        setFolha({ tipo: "funcoes", membro: m });
+      } },
+      { texto: "Gerar link de nova senha", icone: "key", aoEscolher: () => void gerarLinkSenha(m) },
+    ];
+    if (m.pessoa.id !== eu?.pessoa.id) {
+      itens.push({ texto: "Remover do ministério", icone: "person_remove", perigo: true,
+        aoEscolher: () => setConfirmacao({ tipo: "remover", membro: m }) });
+    }
+    return itens;
   };
 
   return (
-    <main>
-      <h1>Membros</h1>
+    <Casca titulo="Ministério">
       {mostrar("geral")}
 
       <section aria-labelledby="titulo-pendentes">
-        <h2 id="titulo-pendentes">Pendentes</h2>
-        {dados.pendentes.length === 0 && <p>Ninguém esperando aprovação.</p>}
-        <ul className="lista">
+        <h2><span id="titulo-pendentes">Esperando aprovação</span>{dados.pendentes.length > 0 && <span className="contagem">{dados.pendentes.length}</span>}</h2>
+        {dados.pendentes.length === 0 && <p className="texto-suave">Ninguém esperando aprovação.</p>}
+        <ul className="pendentes">
           {dados.pendentes.map((m) => (
-            <li key={m.id} className="lista__item" aria-label={m.pessoa.nome}>
-              <h3>{m.pessoa.nome}</h3>
-              <p>{m.pessoa.email}</p>
-              <p>{dataBr(m.pessoa.nascimento)}</p>
-              <Funcoes legenda={`Funções de ${primeiroNome(m.pessoa.nome)}`} funcoes={dados.funcoes}
+            <li key={m.id} className="cartao-pendente" aria-label={m.pessoa.nome}>
+              <div className="pessoa">
+                <span className="avatar" aria-hidden="true">{iniciais(m.pessoa.nome)}</span>
+                <div className="pessoa__texto">
+                  <h3 className="pessoa__nome">{m.pessoa.nome}</h3>
+                  <p className="pessoa__apoio"><span>{m.pessoa.email}</span><span aria-hidden="true"> · </span><span>{dataBr(m.pessoa.nascimento)}</span></p>
+                </div>
+              </div>
+              <FiltroFuncoes legenda={`Funções de ${primeiroNome(m.pessoa.nome)}`} funcoes={dados.funcoes}
                 marcadas={marcadas(m)} aoMudar={(ids) => setEscolhas({ ...escolhas, [m.id]: ids })} />
-              <Botao aria-label={`Aprovar ${m.pessoa.nome}`} disabled={marcadas(m).length === 0 || ocupada(`aprovar-${m.id}`)}
-                onClick={() => aprovar(m)}>Aprovar</Botao>
+              <div className="cartao-pendente__acoes">
+                <Botao icone="check" aria-label={`Aprovar ${m.pessoa.nome}`}
+                  disabled={marcadas(m).length === 0 || ocupada(`aprovar-${m.id}`)} onClick={() => aprovar(m)}>Aprovar</Botao>
+                <Botao variante="perigo" icone="close" aria-label={`Recusar ${m.pessoa.nome}`}
+                  onClick={() => setConfirmacao({ tipo: "recusar", membro: m })}>Recusar</Botao>
+              </div>
+              {marcadas(m).length === 0 && <p className="dica">Para aprovar, escolha ao menos uma função</p>}
               {mostrar(chaveDe(m))}
+              {confirmando("recusar", m) && (
+                <Dialogo titulo={`Recusar ${m.pessoa.nome}?`} confirmar="Recusar" ocupado={ocupada(`remover-${m.id}`)}
+                  texto="O pedido é apagado. Para tentar de novo, a pessoa precisa usar o convite outra vez."
+                  aoConfirmar={() => void tirar(m)} aoCancelar={() => setConfirmacao(null)} />
+              )}
             </li>
           ))}
         </ul>
       </section>
 
       <section aria-labelledby="titulo-ativos">
-        <h2 id="titulo-ativos">Ativos</h2>
+        <h2><span id="titulo-ativos">Membros</span><span className="contagem">{dados.ativos.length}</span></h2>
         <ul className="lista">
           {dados.ativos.map((m) => (
             <li key={m.id} className="lista__item" aria-label={m.pessoa.nome}>
-              <h3>{m.pessoa.nome}</h3>
-              <p>{nomesDasFuncoes(m)}</p>
-              {editando === m.id ? (
-                <>
-                  <Funcoes legenda={`Funções de ${primeiroNome(m.pessoa.nome)}`} funcoes={dados.funcoes}
-                    marcadas={marcadas(m)} aoMudar={(ids) => setEscolhas({ ...escolhas, [m.id]: ids })} />
-                  <div className="acoes">
-                    <Botao aria-label={`Salvar funções de ${m.pessoa.nome}`} disabled={marcadas(m).length === 0 || ocupada(`salvar-${m.id}`)}
-                      onClick={() => salvarFuncoes(m)}>Salvar</Botao>
-                    <Botao variante="contorno" onClick={() => setEditando(null)}>Cancelar</Botao>
-                  </div>
-                </>
-              ) : (
-                <div className="acoes">
-                  <Botao variante="contorno" aria-label={`Editar funções de ${m.pessoa.nome}`}
-                    onClick={() => { setEscolhas({ ...escolhas, [m.id]: m.funcoes.map((f) => f.id) }); setEditando(m.id); }}>
-                    Editar funções
-                  </Botao>
-                  <Botao variante="contorno" aria-label={`Gerar link de senha de ${m.pessoa.nome}`}
-                    disabled={ocupada(`link-${m.id}`)} onClick={() => gerarLinkSenha(m)}>Gerar link de senha</Botao>
-                  {m.pessoa.id !== eu?.pessoa.id && (
-                    <Botao variante="contorno" aria-label={`Remover ${m.pessoa.nome}`}
-                      disabled={ocupada(`remover-${m.id}`)} onClick={() => remover(m)}>Remover</Botao>
-                  )}
+              <div className="lista__linha">
+                <span className="avatar" aria-hidden="true">{iniciais(m.pessoa.nome)}</span>
+                <div className="lista__texto">
+                  <span className="lista__nome">{m.pessoa.nome}</span>
+                  {m.pessoa.id === eu?.pessoa.id && <span className="voce">você</span>}
+                  <span className="lista__apoio">{nomesDasFuncoes(m)}</span>
                 </div>
+                <MenuAcoes rotulo={`Ações de ${m.pessoa.nome}`} itens={acoesDe(m)} />
+              </div>
+              {mostrar(chaveDe(m))}
+
+              {folhaDe("funcoes", m) && (
+                <Folha titulo={`Funções de ${m.pessoa.nome}`} aoFechar={() => setFolha(null)}>
+                  <FiltroFuncoes legenda="Funções" funcoes={dados.funcoes} marcadas={marcadas(m)}
+                    aoMudar={(ids) => setEscolhas({ ...escolhas, [m.id]: ids })} />
+                  {mostrar(chaveDe(m))}
+                  <div className="folha__acoes">
+                    <Botao variante="texto" onClick={() => setFolha(null)}>Cancelar</Botao>
+                    <Botao disabled={marcadas(m).length === 0 || ocupada(`salvar-${m.id}`)} onClick={() => salvarFuncoes(m)}>Salvar</Botao>
+                  </div>
+                </Folha>
               )}
-              {links[m.id] && (
-                <div>
-                  <p className="quebra">{links[m.id]}</p>
-                  <div className="acoes">
-                    <Botao onClick={() => copiarLink(chaveDe(m), links[m.id])}>Copiar</Botao>
-                    <a className="botao link-botao" target="_blank" rel="noopener noreferrer"
+
+              {folhaDe("link", m) && links[m.id] && (
+                <Folha titulo="Link de nova senha" aoFechar={() => setFolha(null)}>
+                  <p className="texto-suave">Para {primeiroNome(m.pessoa.nome)} criar uma senha nova. Vale por 24 horas.</p>
+                  <p className="caixa-link quebra">{links[m.id]}</p>
+                  {mostrar(`link-${m.id}`)}
+                  <div className="folha__acoes folha__acoes--cheias">
+                    <Botao variante="tonal" icone="content_copy" onClick={() => copiarLink(`link-${m.id}`, links[m.id])}>Copiar</Botao>
+                    <a className="botao" target="_blank" rel="noopener noreferrer"
                       href={"https://wa.me/?text=" + encodeURIComponent(
                         `Olá, ${primeiroNome(m.pessoa.nome)}! Use este link para criar uma nova senha no Hallel (vale por 24 horas): ${links[m.id]}`,
-                      )}>Enviar pelo WhatsApp</a>
+                      )}><Icone nome="send" tamanho={20} />Enviar pelo WhatsApp</a>
                   </div>
-                </div>
+                </Folha>
               )}
-              {mostrar(chaveDe(m))}
+
+              {confirmando("remover", m) && (
+                <Dialogo titulo={`Remover ${m.pessoa.nome}?`} confirmar="Remover" ocupado={ocupada(`remover-${m.id}`)}
+                  texto="A pessoa deixa de ver as escalas e as músicas. Para voltar, precisa entrar com o convite e passar pela aprovação de novo."
+                  aoConfirmar={() => void tirar(m)} aoCancelar={() => setConfirmacao(null)} />
+              )}
             </li>
           ))}
         </ul>
@@ -223,14 +256,22 @@ export function Membros() {
 
       <section aria-labelledby="titulo-convite">
         <h2 id="titulo-convite">Convite</h2>
-        <p>Código: <strong>{dados.codigo}</strong></p>
-        <p className="quebra">{linkConvite}</p>
-        <div className="acoes">
-          <Botao onClick={compartilhar}>Compartilhar convite</Botao>
-          <Botao variante="contorno" disabled={ocupada("codigo")} onClick={novoCodigo}>Gerar novo código</Botao>
+        <div className="cartao-convite">
+          <p className="texto-suave">Código do ministério</p>
+          <p className="codigo">{dados.codigo}</p>
+          <p className="texto-suave">Quem entrar com o código fica esperando sua aprovação.</p>
+          <p className="caixa-link quebra">{linkConvite}</p>
+          <div className="cartao-convite__acoes">
+            <Botao icone="share" onClick={compartilhar}>Compartilhar convite</Botao>
+            <Botao variante="texto" disabled={ocupada("codigo")} onClick={() => setConfirmacao({ tipo: "codigo" })}>Gerar novo código</Botao>
+          </div>
+          {mostrar("convite")}
         </div>
-        {mostrar("convite")}
+        {confirmacao?.tipo === "codigo" && (
+          <Dialogo titulo="Gerar novo código?" texto="O código atual vai parar de funcionar." confirmar="Gerar novo"
+            ocupado={ocupada("codigo")} aoConfirmar={() => void novoCodigo()} aoCancelar={() => setConfirmacao(null)} />
+        )}
       </section>
-    </main>
+    </Casca>
   );
 }

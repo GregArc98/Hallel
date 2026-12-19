@@ -1,15 +1,5 @@
 /* Estilos dos componentes visuais (casca, camadas, listas). Usa os tokens de tokens.css. */
 
-/* Provisório até as Tasks 3 e 5 redesenharem Início e Ministério. */
-.lista { list-style: none; padding: 0; margin: 0; }
-.lista__item { background: var(--cor-superficie-baixa); border-radius: var(--raio-g); padding: var(--espaco-4); margin: 0 0 var(--espaco-3); }
-.funcoes { border: 0; padding: 0; margin: var(--espaco-3) 0; }
-.funcoes legend { font: var(--texto-rotulo); }
-.funcoes label { display: flex; align-items: center; gap: var(--espaco-3); min-height: var(--alvo-minimo); }
-.funcoes input { width: 24px; height: 24px; }
-.acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-3); margin-top: var(--espaco-3); }
-.link-botao { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); }
-
 /* ---------- Casca: barra superior, conteúdo, abas ---------- */
 .casca__conteudo { padding-top: var(--espaco-2); }
 .casca--com-abas .casca__conteudo { padding-bottom: calc(80px + var(--espaco-5) + env(safe-area-inset-bottom)); }
@@ -134,3 +124,59 @@
 .divisor--menu { margin: var(--espaco-2) 0; }
 
 @keyframes subir { from { transform: translateY(100%); } }
+
+/* ---------- Ministério ---------- */
+.contagem { margin-left: var(--espaco-2); font: var(--texto-rotulo); color: var(--cor-texto-suave); }
+.texto-suave { color: var(--cor-texto-suave); font: var(--texto-apoio); margin: 0 0 var(--espaco-2); }
+.avatar {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--cor-recipiente-secundario); color: var(--cor-sobre-recipiente-secundario); font: var(--texto-rotulo);
+}
+.pendentes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-3); }
+.cartao-pendente { padding: var(--espaco-4); border-radius: var(--raio-g); background: var(--cor-superficie-media); }
+.pessoa { display: flex; align-items: center; gap: var(--espaco-3); }
+.pessoa__texto { min-width: 0; }
+.pessoa__nome { overflow-wrap: anywhere; }
+.pessoa__apoio { margin: 0; font: var(--texto-apoio); color: var(--cor-texto-suave); overflow-wrap: anywhere; }
+.cartao-pendente__acoes { display: flex; gap: var(--espaco-2); margin-top: var(--espaco-4); }
+.cartao-pendente__acoes .botao { flex: 1; padding: 0 var(--espaco-3); }
+.dica { margin: var(--espaco-2) 0 0; text-align: center; font: var(--texto-apoio); font-size: 0.875rem; color: var(--cor-texto-suave); }
+.cartao-pendente .aviso { margin: var(--espaco-3) 0 0; }
+
+.filtros { border: 0; padding: 0; margin: var(--espaco-4) 0 0; min-width: 0; }
+.filtros__legenda { padding: 0; margin-bottom: var(--espaco-2); font: var(--texto-rotulo); font-size: 0.875rem; color: var(--cor-texto-suave); }
+.filtros__lista { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+.filtro {
+  position: relative; display: inline-flex; align-items: center; gap: var(--espaco-1);
+  min-height: var(--alvo-minimo); padding: 0 var(--espaco-4); border-radius: var(--raio-p);
+  border: 1px solid var(--cor-contorno); color: var(--cor-texto-suave); font: var(--texto-rotulo); cursor: pointer;
+}
+.filtro__caixa { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.filtro__marca { display: none; }
+.filtro:has(.filtro__caixa:checked) {
+  background: var(--cor-recipiente-secundario); color: var(--cor-sobre-recipiente-secundario);
+  border-color: transparent; padding-left: var(--espaco-3);
+}
+.filtro:has(.filtro__caixa:checked) .filtro__marca { display: inline-grid; }
+.filtro:has(.filtro__caixa:focus-visible) { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+
+.lista { list-style: none; margin: 0; padding: 0; border-radius: var(--raio-g); background: var(--cor-superficie-baixa); }
+.lista__item + .lista__item { border-top: 1px solid var(--cor-contorno-suave); }
+.lista__item > .aviso { margin: 0 var(--espaco-4) var(--espaco-3); }
+.lista__linha { display: flex; align-items: center; gap: var(--espaco-3); min-height: 72px; padding: var(--espaco-2) var(--espaco-1) var(--espaco-2) var(--espaco-4); }
+.lista__texto { flex: 1; min-width: 0; }
+.lista__nome { overflow-wrap: anywhere; }
+.voce { margin-left: var(--espaco-2); font: var(--texto-pequeno); color: var(--cor-primaria); }
+.lista__apoio { display: block; font: var(--texto-apoio); color: var(--cor-texto-suave); }
+
+.cartao-convite { padding: var(--espaco-5); border-radius: var(--raio-g); background: var(--cor-superficie-media); }
+.cartao-convite .texto-suave { margin: 0; }
+.codigo { margin: var(--espaco-1) 0 var(--espaco-2); font: 500 2.25rem/2.75rem var(--fonte); letter-spacing: 0.12em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.caixa-link {
+  margin: var(--espaco-3) 0 0; padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio-p);
+  border: 1px solid var(--cor-contorno-suave); font: var(--texto-apoio); color: var(--cor-texto);
+}
+.cartao-convite__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin-top: var(--espaco-4); }
+.cartao-convite .aviso { margin: var(--espaco-3) 0 0; }
+.folha__acoes--cheias .botao { flex: 1; }
+.folha .aviso { margin: var(--espaco-3) 0 0; }

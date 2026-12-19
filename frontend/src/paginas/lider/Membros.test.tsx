@@ -39,6 +39,10 @@ function api(c: { caminho: string; metodo: string; corpo: unknown }) {
     ativos = ativos.map((m) => (m.id === 22 ? { ...m, funcoes: FUNCOES.filter((f) => ids.includes(f.id)) } : m));
     return json(200, ativos[1]);
   }
+  if (caminho === "/ministerios/7/membros/21" && metodo === "DELETE") {
+    pendentes = pendentes.filter((m) => m.id !== 21);
+    return json(204);
+  }
   if (caminho === "/ministerios/7/membros/22" && metodo === "DELETE") {
     if (falharRemocao) return json(409, { detail: "Não foi possível remover." });
     ativos = ativos.filter((m) => m.id !== 22);
@@ -81,10 +85,20 @@ function abrir(eu: Eu = euLider) {
 }
 
 const secao = async (nome: string) => within(await screen.findByRole("region", { name: nome }));
+const linha = async (nome: string) => within(await screen.findByRole("listitem", { name: nome }));
+
+/** Abre o ⋮ da pessoa e escolhe a ação. */
+async function acao(nome: string, texto: RegExp | string) {
+  await userEvent.click(await screen.findByRole("button", { name: `Ações de ${nome}` }));
+  await userEvent.click(screen.getByRole("menuitem", { name: texto }));
+}
+
+/** Clica num botão da janela de confirmação aberta. */
+const noDialogo = (botao: string) => userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: botao }));
 
 test("Aprovar fica desabilitado sem função marcada", async () => {
   abrir();
-  const pendentesSecao = await secao("Pendentes");
+  const pendentesSecao = await secao("Esperando aprovação");
   expect(await pendentesSecao.findByText("Bruno Alves")).toBeInTheDocument();
   expect(pendentesSecao.getByText("bruno@x.com")).toBeInTheDocument();
   expect(pendentesSecao.getByText("09/03/2000")).toBeInTheDocument();
@@ -98,80 +112,114 @@ test("Aprovar fica desabilitado sem função marcada", async () => {
 
 test("Aprovar envia funcao_ids marcados e move a pessoa para Ativos", async () => {
   const chamadas = abrir();
-  const pendentesSecao = await secao("Pendentes");
+  const pendentesSecao = await secao("Esperando aprovação");
   await userEvent.click(await pendentesSecao.findByLabelText("Violão"));
   await userEvent.click(pendentesSecao.getByLabelText("Teclado"));
   await userEvent.click(pendentesSecao.getByRole("button", { name: /Aprovar/ }));
-  const ativosSecao = await secao("Ativos");
+  const ativosSecao = await secao("Membros");
   expect(await ativosSecao.findByText("Bruno Alves")).toBeInTheDocument();
   expect(ativosSecao.getByText("Violão, Teclado")).toBeInTheDocument();
-  expect(within(screen.getByRole("region", { name: "Pendentes" })).queryByText("Bruno Alves")).not.toBeInTheDocument();
+  expect(within(screen.getByRole("region", { name: "Esperando aprovação" })).queryByText("Bruno Alves")).not.toBeInTheDocument();
   expect(chamadas.find((c) => c.metodo === "POST")).toEqual({
     caminho: "/ministerios/7/membros/21/aprovar", metodo: "POST", corpo: { funcao_ids: [2, 3] },
   });
 });
 
-test("Editar funções envia as funções marcadas", async () => {
+test("Editar funções abre a folha e envia as funções marcadas", async () => {
   const chamadas = abrir();
-  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
-  await userEvent.click(item.getByRole("button", { name: /Editar funções/ }));
-  expect(item.getByLabelText("Violão")).toBeChecked();
-  await userEvent.click(item.getByLabelText("Baixo"));
-  await userEvent.click(item.getByRole("button", { name: /Salvar/ }));
-  expect(await item.findByText("Baixo, Violão")).toBeInTheDocument();
+  await acao("Caio Dias", "Editar funções");
+  const folha = within(screen.getByRole("dialog", { name: "Funções de Caio Dias" }));
+  expect(folha.getByLabelText("Violão")).toBeChecked();
+  await userEvent.click(folha.getByLabelText("Baixo"));
+  await userEvent.click(folha.getByRole("button", { name: "Salvar" }));
+  expect(await (await linha("Caio Dias")).findByText("Baixo, Violão")).toBeInTheDocument();
+  expect(screen.queryByRole("dialog", { name: "Funções de Caio Dias" })).not.toBeInTheDocument();
   expect(chamadas.find((c) => c.metodo === "PUT")).toEqual({
     caminho: "/ministerios/7/membros/22/funcoes", metodo: "PUT", corpo: { funcao_ids: [1, 2] },
   });
 });
 
-test("Remover pede confirmação e só chama DELETE após confirmar", async () => {
-  const confirmar = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+test("Cancelar na folha de funções não envia nada", async () => {
   const chamadas = abrir();
-  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
-  await userEvent.click(item.getByRole("button", { name: /Remover/ }));
-  expect(confirmar).toHaveBeenLastCalledWith("Remover Caio Dias do ministério?");
+  await acao("Caio Dias", "Editar funções");
+  await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(chamadas.some((c) => c.metodo === "PUT")).toBe(false);
+});
+
+test("Remover pede confirmação e só chama DELETE após confirmar", async () => {
+  const chamadas = abrir();
+  await acao("Caio Dias", /Remover/);
+  expect(screen.getByRole("alertdialog", { name: "Remover Caio Dias?" })).toBeInTheDocument();
+  await noDialogo("Cancelar");
   expect(chamadas.some((c) => c.metodo === "DELETE")).toBe(false);
-  await userEvent.click(item.getByRole("button", { name: /Remover/ }));
+  await acao("Caio Dias", /Remover/);
+  await noDialogo("Remover");
   await waitFor(() => expect(screen.queryByRole("listitem", { name: "Caio Dias" })).not.toBeInTheDocument());
   expect(chamadas.filter((c) => c.metodo === "DELETE")).toEqual([
     { caminho: "/ministerios/7/membros/22", metodo: "DELETE", corpo: undefined },
   ]);
 });
 
-test("O líder não tem o botão Remover na própria linha", async () => {
+test("O líder não tem Remover no menu da própria linha", async () => {
   abrir();
-  const item = within(await screen.findByRole("listitem", { name: "Lia Líder" }));
-  expect(item.queryByRole("button", { name: /Remover/ })).not.toBeInTheDocument();
+  await userEvent.click(await screen.findByRole("button", { name: "Ações de Lia Líder" }));
+  expect(screen.getByRole("menuitem", { name: "Editar funções" })).toBeInTheDocument();
+  expect(screen.queryByRole("menuitem", { name: /Remover/ })).not.toBeInTheDocument();
 });
 
-test("Link de senha monta URL do WhatsApp com o link codificado e Copiar usa a área de transferência", async () => {
+test("Recusar pede confirmação e só chama DELETE do pendente após confirmar", async () => {
+  const chamadas = abrir();
+  const sec = await secao("Esperando aprovação");
+  await userEvent.click(await sec.findByRole("button", { name: "Recusar Bruno Alves" }));
+  expect(screen.getByRole("alertdialog", { name: "Recusar Bruno Alves?" })).toBeInTheDocument();
+  await noDialogo("Cancelar");
+  expect(chamadas.some((c) => c.metodo === "DELETE")).toBe(false);
+  await userEvent.click(sec.getByRole("button", { name: "Recusar Bruno Alves" }));
+  await noDialogo("Recusar");
+  await waitFor(() => expect(sec.queryByText("Bruno Alves")).not.toBeInTheDocument());
+  expect(chamadas.filter((c) => c.metodo === "DELETE")).toEqual([
+    { caminho: "/ministerios/7/membros/21", metodo: "DELETE", corpo: undefined },
+  ]);
+});
+
+test("Recusar fica disponível mesmo sem função marcada", async () => {
+  abrir();
+  const sec = await secao("Esperando aprovação");
+  expect(await sec.findByRole("button", { name: "Recusar Bruno Alves" })).toBeEnabled();
+  expect(sec.getByText("Para aprovar, escolha ao menos uma função")).toBeInTheDocument();
+});
+
+test("Link de senha abre a folha com WhatsApp e Copiar", async () => {
   const escrever = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", { value: { writeText: escrever }, configurable: true });
   abrir();
-  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
-  await userEvent.click(item.getByRole("button", { name: /Gerar link de senha/ }));
+  await acao("Caio Dias", "Gerar link de nova senha");
+  const folha = within(await screen.findByRole("dialog", { name: "Link de nova senha" }));
   const url = "http://localhost/redefinir-senha?token=abc";
-  expect(await item.findByText(url)).toBeInTheDocument();
+  expect(folha.getByText(url)).toBeInTheDocument();
+  expect(folha.getByText("Para Caio criar uma senha nova. Vale por 24 horas.")).toBeInTheDocument();
   const texto = `Olá, Caio! Use este link para criar uma nova senha no Hallel (vale por 24 horas): ${url}`;
-  const whats = item.getByRole("link", { name: "Enviar pelo WhatsApp" });
+  const whats = folha.getByRole("link", { name: "Enviar pelo WhatsApp" });
   expect(whats).toHaveAttribute("href", "https://wa.me/?text=" + encodeURIComponent(texto));
   expect(whats).toHaveAttribute("target", "_blank");
   expect(whats).toHaveAttribute("rel", "noopener noreferrer");
-  await userEvent.click(item.getByRole("button", { name: "Copiar" }));
+  await userEvent.click(folha.getByRole("button", { name: "Copiar" }));
   expect(escrever).toHaveBeenCalledWith(url);
-  expect(await screen.findByText("Link copiado.")).toBeInTheDocument();
+  expect(await folha.findByText("Link copiado.")).toBeInTheDocument();
 });
 
 test("Convite mostra código e link; Gerar novo código confirma e atualiza", async () => {
-  const confirmar = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
   const chamadas = abrir();
   const conviteSecao = await secao("Convite");
   expect(await conviteSecao.findByText("ABCD-1234")).toBeInTheDocument();
   expect(conviteSecao.getByText(`${window.location.origin}/convite/ABCD-1234`)).toBeInTheDocument();
   await userEvent.click(conviteSecao.getByRole("button", { name: "Gerar novo código" }));
-  expect(confirmar).toHaveBeenLastCalledWith("O código atual vai parar de funcionar.");
+  expect(screen.getByRole("alertdialog", { name: "Gerar novo código?" })).toHaveTextContent("O código atual vai parar de funcionar.");
+  await noDialogo("Cancelar");
   expect(chamadas.some((c) => c.caminho.endsWith("/codigo-convite"))).toBe(false);
   await userEvent.click(conviteSecao.getByRole("button", { name: "Gerar novo código" }));
+  await noDialogo("Gerar novo");
   expect(await conviteSecao.findByText("NOVO-1234")).toBeInTheDocument();
 });
 
@@ -193,7 +241,7 @@ test("Compartilhar convite sem navigator.share copia o link", async () => {
   const conviteSecao = await secao("Convite");
   await userEvent.click(await conviteSecao.findByRole("button", { name: "Compartilhar convite" }));
   expect(escrever).toHaveBeenCalledWith(`${window.location.origin}/convite/ABCD-1234`);
-  expect(await screen.findByText("Link copiado.")).toBeInTheDocument();
+  expect(await conviteSecao.findByText("Link copiado.")).toBeInTheDocument();
 });
 
 test("Membro comum em /lider/membros é redirecionado para /", async () => {
@@ -205,38 +253,30 @@ test("Membro comum em /lider/membros é redirecionado para /", async () => {
   expect(chamadas).toHaveLength(0);
 });
 
-test("Link copiado aparece dentro da linha de quem pediu", async () => {
-  Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
-  abrir();
-  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
-  await userEvent.click(item.getByRole("button", { name: /Gerar link de senha/ }));
-  await userEvent.click(await item.findByRole("button", { name: "Copiar" }));
-  expect(await item.findByText("Link copiado.")).toBeInTheDocument();
-  expect(within(screen.getByRole("listitem", { name: "Lia Líder" })).queryByText("Link copiado.")).not.toBeInTheDocument();
-});
-
-test("Link copiado do convite aparece dentro da seção Convite", async () => {
-  Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
-  abrir();
-  const conviteSecao = await secao("Convite");
-  await userEvent.click(await conviteSecao.findByRole("button", { name: "Compartilhar convite" }));
-  expect(await conviteSecao.findByText("Link copiado.")).toBeInTheDocument();
-});
-
 test("Erro de uma ação aparece dentro da linha do membro", async () => {
-  vi.spyOn(window, "confirm").mockReturnValue(true);
   falharRemocao = true;
   abrir();
-  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
-  await userEvent.click(item.getByRole("button", { name: /Remover/ }));
+  await acao("Caio Dias", /Remover/);
+  await noDialogo("Remover");
+  const item = await linha("Caio Dias");
   expect(await item.findByRole("alert")).toHaveTextContent("Não foi possível remover.");
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+});
+
+test("Nome longo mantém o ⋮ na linha", async () => {
+  const longo = { id: 9, nome: "Maria Aparecida dos Santos Oliveira Ferreira", email: "m@x.com", nascimento: "1970-01-01" };
+  ativos = [...ativos, { id: 29, pessoa: longo, papel: "membro", status: "ativo", funcoes: [] }];
+  abrir();
+  const item = await linha(longo.nome);
+  expect(item.getByRole("button", { name: `Ações de ${longo.nome}` })).toBeInTheDocument();
+  expect(item.getByText(longo.nome)).toHaveClass("lista__nome");
 });
 
 test("Segundo clique durante o envio não repete Aprovar", async () => {
   let liberar: () => void = () => {};
   segurar = new Promise<void>((r) => { liberar = r; });
   const chamadas = abrir();
-  const pendentesSecao = await secao("Pendentes");
+  const pendentesSecao = await secao("Esperando aprovação");
   await userEvent.click(await pendentesSecao.findByLabelText("Violão"));
   const aprovar = pendentesSecao.getByRole("button", { name: /Aprovar/ });
   await userEvent.click(aprovar);
@@ -244,42 +284,49 @@ test("Segundo clique durante o envio não repete Aprovar", async () => {
   expect(chamadas.filter((c) => c.metodo === "POST")).toHaveLength(1);
   expect(aprovar).toBeDisabled();
   liberar();
-  await secao("Ativos");
+  await secao("Membros");
 });
 
-test("Segundo clique durante o envio não repete Remover nem Gerar novo código", async () => {
-  vi.spyOn(window, "confirm").mockReturnValue(true);
+test("Toque duplo no Remover do diálogo chama DELETE uma vez só", async () => {
   let liberar: () => void = () => {};
   segurar = new Promise<void>((r) => { liberar = r; });
   const chamadas = abrir();
-  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
-  const remover = item.getByRole("button", { name: /Remover/ });
+  await acao("Caio Dias", /Remover/);
+  const remover = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remover" });
   await userEvent.click(remover);
   await userEvent.click(remover);
-  const conviteSecao = await secao("Convite");
-  const novo = conviteSecao.getByRole("button", { name: "Gerar novo código" });
-  await userEvent.click(novo);
-  await userEvent.click(novo);
   expect(chamadas.filter((c) => c.metodo === "DELETE")).toHaveLength(1);
-  expect(chamadas.filter((c) => c.caminho.endsWith("/codigo-convite"))).toHaveLength(1);
+  expect(remover).toBeDisabled();
   liberar();
   await waitFor(() => expect(screen.queryByRole("listitem", { name: "Caio Dias" })).not.toBeInTheDocument());
+});
+
+test("Toque duplo no Gerar novo do diálogo pede um código só", async () => {
+  let liberar: () => void = () => {};
+  segurar = new Promise<void>((r) => { liberar = r; });
+  const chamadas = abrir();
+  const conviteSecao = await secao("Convite");
+  await userEvent.click(await conviteSecao.findByRole("button", { name: "Gerar novo código" }));
+  const gerar = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Gerar novo" });
+  await userEvent.click(gerar);
+  await userEvent.click(gerar);
+  expect(chamadas.filter((c) => c.caminho.endsWith("/codigo-convite"))).toHaveLength(1);
+  liberar();
+  expect(await conviteSecao.findByText("NOVO-1234")).toBeInTheDocument();
 });
 
 test("Segundo clique durante o envio não repete Salvar nem Gerar link de senha", async () => {
   let liberar: () => void = () => {};
   segurar = new Promise<void>((r) => { liberar = r; });
   const chamadas = abrir();
-  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
-  const link = item.getByRole("button", { name: /Gerar link de senha/ });
-  await userEvent.click(link);
-  await userEvent.click(link);
+  await acao("Caio Dias", "Gerar link de nova senha");
+  await acao("Caio Dias", "Gerar link de nova senha");
   expect(chamadas.filter((c) => c.caminho.endsWith("/link-senha"))).toHaveLength(1);
-  await userEvent.click(item.getByRole("button", { name: /Editar funções/ }));
-  const salvar = item.getByRole("button", { name: /Salvar/ });
+  await acao("Caio Dias", "Editar funções");
+  const salvar = within(screen.getByRole("dialog", { name: "Funções de Caio Dias" })).getByRole("button", { name: "Salvar" });
   await userEvent.click(salvar);
   await userEvent.click(salvar);
   expect(chamadas.filter((c) => c.metodo === "PUT")).toHaveLength(1);
   liberar();
-  await waitFor(() => expect(item.queryByRole("button", { name: /Salvar/ })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Funções de Caio Dias" })).not.toBeInTheDocument());
 });
