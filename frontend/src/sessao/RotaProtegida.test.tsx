@@ -61,6 +61,8 @@ test("RotaProtegida com ministério ativo mostra o conteúdo", async () => {
   simular({ pessoa, ministerios: [min("pendente"), min("ativo")] });
   montar("/");
   expect(await screen.findByText("conteudo")).toBeInTheDocument();
+  // nada de renders anteriores pode ter sobrado no DOM
+  expect(screen.queryByText(/^local:/)).not.toBeInTheDocument();
 });
 
 test("exigeMinisterio=false só exige sessão", async () => {
