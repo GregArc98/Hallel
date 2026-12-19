@@ -4,6 +4,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from hallel.contas.rotas import router as contas_router
 from hallel.db import get_db
 
 
@@ -16,6 +17,8 @@ def create_app() -> FastAPI:
     def saude(db: Annotated[Session, Depends(get_db)]) -> dict[str, str]:
         db.execute(text("SELECT 1"))
         return {"status": "ok", "banco": "ok"}
+
+    app.include_router(contas_router)
 
     return app
 

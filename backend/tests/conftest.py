@@ -1,10 +1,13 @@
 import os
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 os.environ["DATABASE_URL"] = os.environ.get(
     "DATABASE_URL_TESTE", "postgresql+psycopg://hallel:hallel@localhost:5433/hallel_test"
 )
+
+os.environ.setdefault("COOKIE_SEGURO", "false")
 
 import pytest
 from alembic import command
@@ -44,3 +47,18 @@ def client(db: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_db] = lambda: db
     with TestClient(app) as c:
         yield c
+
+
+def cadastro(client: TestClient, **campos: str) -> Any:
+    dados = {
+        "nome": "Ana",
+        "email": "ana@x.com",
+        "senha": "louvor123",
+        "nascimento": "1960-05-02",
+    }
+    dados.update(campos)
+    return client.post("/api/auth/cadastro", json=dados)
+
+
+def login(client: TestClient, email: str, senha: str) -> Any:
+    return client.post("/api/auth/login", json={"email": email, "senha": senha})
