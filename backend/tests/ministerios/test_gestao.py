@@ -224,12 +224,12 @@ def test_link_senha_de_removido_404(client_lider, client_membro, ministerio):
     )
 
 
-def test_link_senha_de_pendente_funciona(client_lider, fabrica_client, ministerio):
+def test_link_senha_de_pendente_404(client_lider, fabrica_client, ministerio):
     _pendente(fabrica_client, ministerio)
     pendente_id = _membro_id(client_lider, ministerio, "novo@x.com")
-    assert (
-        client_lider.post(_url(ministerio, f"/membros/{pendente_id}/link-senha")).status_code == 201
-    )
+    resposta = client_lider.post(_url(ministerio, f"/membros/{pendente_id}/link-senha"))
+    assert resposta.status_code == 404
+    assert resposta.json()["detail"] == "Membro não encontrado."
 
 
 def test_criar_funcao(client_lider, ministerio):

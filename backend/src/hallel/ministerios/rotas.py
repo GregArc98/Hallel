@@ -138,7 +138,7 @@ def remover(ministerio_id: int, membro_id: int, db: DB, pessoa: PessoaAtual) -> 
 def link_senha(ministerio_id: int, membro_id: int, db: DB, pessoa: PessoaAtual) -> LinkSenhaSaida:
     exigir_lider(db, pessoa, ministerio_id)
     membro = _membro_da_url(db, ministerio_id, membro_id)
-    if membro.status == StatusMembro.REMOVIDO:
+    if membro.status != StatusMembro.ATIVO:
         raise HTTPException(404, "Membro não encontrado.")
     token, expira_em = contas.gerar_token_senha(db, membro.pessoa, "lider")
     return LinkSenhaSaida(url=contas.url_redefinicao(token), expira_em=expira_em)
