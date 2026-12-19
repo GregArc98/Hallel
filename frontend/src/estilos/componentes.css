@@ -189,3 +189,40 @@
 .tela-conta__links { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1); margin-top: var(--espaco-4); }
 .tela-conta > .botao--texto { margin-top: var(--espaco-2); }
 @media (prefers-color-scheme: dark) { .tela-conta__marca { color: var(--cor-primaria); } }
+
+/* ---------- Telas largas (tablet e PC: o pessoal também ensaia em casa) ----------
+   Classes de janela do M3: compacta < 600px, média 600–839px, expandida ≥ 840px. */
+@media (min-width: 600px) {
+  /* A barra de abas vira trilho de navegação na lateral esquerda. */
+  .abas {
+    top: 0; right: auto; width: 96px; min-height: 0;
+    flex-direction: column; justify-content: flex-start; gap: var(--espaco-3);
+    padding: 96px 0 var(--espaco-4); background: var(--cor-superficie-baixa);
+  }
+  .abas__item { flex: none; max-width: none; width: 100%; }
+  .abas__indicador { width: 56px; }
+  .casca--com-abas { padding-left: 96px; }
+  .casca--com-abas .casca__conteudo { padding-bottom: var(--espaco-6); }
+  .casca__conteudo, .barra-superior { padding-left: var(--espaco-5); padding-right: var(--espaco-5); }
+  .barra-superior { padding-left: var(--espaco-3); }
+
+  /* Folhas viram janelas centralizadas. */
+  .folha {
+    left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%);
+    width: min(560px, calc(100vw - 48px)); border-radius: var(--raio-xg);
+    padding-top: var(--espaco-5); animation: aparecer 150ms ease-out;
+  }
+  .folha__alca { display: none; }
+
+  .tela-conta {
+    margin-top: 8vh; padding: var(--espaco-6);
+    background: var(--cor-superficie-baixa); border-radius: var(--raio-xg);
+  }
+}
+
+@media (min-width: 840px) {
+  .casca__conteudo, .barra-superior { max-width: 56rem; }
+  .barra-superior { padding-top: var(--espaco-4); }
+  .pendentes { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+  .cartao-convite { max-width: 36rem; }
+}
