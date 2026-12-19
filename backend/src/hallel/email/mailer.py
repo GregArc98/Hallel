@@ -1,4 +1,5 @@
 import smtplib
+import ssl
 from email.message import EmailMessage
 from typing import Protocol
 
@@ -21,7 +22,7 @@ class SmtpMailer:
         mensagem["Subject"] = assunto
         mensagem.set_content(texto)
         with smtplib.SMTP(s.smtp_host, s.smtp_porta) as smtp:
-            smtp.starttls()
+            smtp.starttls(context=ssl.create_default_context())
             smtp.login(s.smtp_usuario, s.smtp_senha)
             smtp.send_message(mensagem)
 

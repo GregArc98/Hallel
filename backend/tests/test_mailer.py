@@ -1,4 +1,5 @@
 import smtplib
+import ssl
 from typing import ClassVar
 
 from hallel.config import Settings
@@ -20,8 +21,9 @@ class SmtpFalso:
     def __exit__(self, *args):
         return False
 
-    def starttls(self):
+    def starttls(self, context=None):
         self.chamadas.append("starttls")
+        self.contexto = context
 
     def login(self, usuario, senha):
         self.chamadas.append("login")
@@ -47,6 +49,9 @@ def test_smtp_mailer_monta_mensagem(monkeypatch):
     (smtp,) = SmtpFalso.instancias
     assert (smtp.host, smtp.porta) == ("smtp.exemplo.com", 587)
     assert smtp.chamadas == ["starttls", "login", "send_message"]
+    assert smtp.contexto is not None
+    assert smtp.contexto.verify_mode == ssl.CERT_REQUIRED
+    assert smtp.contexto.check_hostname is True
     assert smtp.credenciais == ("usuario", "segredo")
     assert smtp.mensagem["From"] == "hallel@exemplo.com"
     assert smtp.mensagem["To"] == "ana@x.com"
