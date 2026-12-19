@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (pytest e ruff)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: hallel
+          POSTGRES_PASSWORD: hallel
+          POSTGRES_DB: hallel_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hallel -d hallel_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL_TESTE: postgresql+psycopg://hallel:hallel@localhost:5432/hallel_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Instalar dependências
+        run: pip install -e '.[dev]'
+      - name: Lint
+        run: ruff check .
+      - name: Formatação
+        run: ruff format --check .
+      - name: Testes
+        run: pytest -q -W error
+
+  frontend:
+    name: Frontend (tipos, testes e build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências
+        run: npm ci
+      - name: Tipos
+        run: npx tsc -b
+      - name: Testes
+        run: npx vitest run
+      - name: Build
+        run: npm run build
