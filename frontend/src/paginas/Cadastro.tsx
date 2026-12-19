@@ -16,6 +16,7 @@ export function Cadastro() {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [repetida, setRepetida] = useState("");
   const [nascimento, setNascimento] = useState("");
   const [mostrar, setMostrar] = useState(false);
   const [erro, setErro] = useState("");
@@ -26,6 +27,10 @@ export function Cadastro() {
     if (enviando) return;
     if (senha.length < 8) {
       setErro("A senha precisa ter pelo menos 8 caracteres.");
+      return;
+    }
+    if (senha !== repetida) {
+      setErro("As senhas não são iguais.");
       return;
     }
     setErro("");
@@ -50,6 +55,8 @@ export function Cadastro() {
         <Campo rotulo="Senha" type={mostrar ? "text" : "password"} autoComplete="new-password" required
           ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)}
           acao={<BotaoMostrarSenha mostrando={mostrar} aoAlternar={() => setMostrar(!mostrar)} />} />
+        <Campo rotulo="Repetir a senha" type={mostrar ? "text" : "password"} autoComplete="new-password" required
+          value={repetida} onChange={(e) => setRepetida(e.target.value)} />
         <Campo rotulo="Data de nascimento" type="date" required value={nascimento}
           onChange={(e) => setNascimento(e.target.value)} />
         <Botao type="submit" bloco disabled={enviando}>Criar conta</Botao>

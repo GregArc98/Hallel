@@ -6,10 +6,11 @@ import { json, montar, simularApi } from "./apoio-teste";
 
 afterEach(() => vi.unstubAllGlobals());
 
-async function preencher(senha = "segredo123") {
+async function preencher(senha = "segredo123", repetida = senha) {
   await userEvent.type(await screen.findByLabelText("Nome"), "Ana Souza");
   await userEvent.type(screen.getByLabelText("E-mail"), "ana@x.com");
   await userEvent.type(screen.getByLabelText("Senha"), senha);
+  await userEvent.type(screen.getByLabelText("Repetir a senha"), repetida);
   await userEvent.type(screen.getByLabelText("Data de nascimento"), "1990-05-17");
   await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
 }
@@ -60,6 +61,7 @@ test("Cadastro alterna a visibilidade da senha e usa autocomplete", async () => 
   expect(botao).toHaveAttribute("aria-pressed", "false");
   await userEvent.click(botao);
   expect(senha).toHaveAttribute("type", "text");
+  expect(screen.getByLabelText("Repetir a senha")).toHaveAttribute("type", "text");
   expect(botao).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -76,4 +78,18 @@ test("Cadastro com convite leva Já tenho conta para /entrar?voltar=/convite/COD
   expect(await screen.findByRole("link", { name: "Já tenho conta" })).toHaveAttribute(
     "href", "/entrar?voltar=%2Fconvite%2Fab3k-9xq2",
   );
+});
+
+test("Cadastro recusa senhas diferentes sem chamar a API", async () => {
+  const chamadas = simularApi(() => json(201, { id: 1 }));
+  montar(<Cadastro />, "/cadastro", "/cadastro");
+  await preencher("segredo123", "segredo124");
+  expect(await screen.findByRole("alert")).toHaveTextContent("As senhas não são iguais.");
+  expect(chamadas).toHaveLength(0);
+});
+
+test("Repetir a senha também usa new-password", async () => {
+  simularApi(() => json(201));
+  montar(<Cadastro />, "/cadastro", "/cadastro");
+  expect(await screen.findByLabelText("Repetir a senha")).toHaveAttribute("autocomplete", "new-password");
 });
