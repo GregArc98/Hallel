@@ -232,17 +232,22 @@ main.tela-conta__painel {
   background: var(--cor-fundo); color: var(--cor-texto); border-radius: var(--raio-xg) var(--raio-xg) 0 0;
 }
 .tela-conta__painel > * { width: 100%; max-width: 28rem; margin-left: auto; margin-right: auto; }
-.tela-conta__painel .tela-conta__rodape { margin-top: auto; }
+/* O verde absorve a sobra de altura e o painel fica do tamanho do conteúdo:
+   formulário e "Não tem conta?" ficam juntos, sem buraco no meio. */
 .tela-conta--painel .tela-conta__marca {
-  position: relative; overflow: hidden; align-items: center; min-height: 38vh;
+  flex: 1; position: relative; overflow: hidden; align-items: center; min-height: 34vh;
   padding: var(--espaco-6) var(--espaco-4) calc(var(--espaco-6) + 72px);
 }
 .tela-conta__ondas { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: 130px; fill: #ffffff; opacity: 0.13; }
 .tela-conta--painel .marca { position: relative; }
 /* O painel sobe 32px por cima da onda: nos cantos arredondados aparece a onda, não o verde de trás. */
-.tela-conta--painel main.tela-conta__painel { position: relative; margin-top: -32px; padding-top: calc(var(--espaco-6) + var(--espaco-3)); }
-.tela-conta__painel .campo { margin-bottom: var(--espaco-5); }
-.tela-conta__painel .tela-conta__direita { margin: calc(-1 * var(--espaco-3)) 0 var(--espaco-5); }
+.tela-conta--painel main.tela-conta__painel {
+  flex: none; position: relative; margin-top: -32px;
+  padding: calc(var(--espaco-6) + var(--espaco-2)) var(--espaco-4) calc(var(--espaco-6) + env(safe-area-inset-bottom));
+}
+.tela-conta__painel .campo { margin-bottom: var(--espaco-4); }
+.tela-conta__painel .tela-conta__direita { margin: calc(-1 * var(--espaco-2)) 0 var(--espaco-4); }
+.tela-conta__painel .tela-conta__rodape { margin-top: var(--espaco-6); padding-top: 0; }
 .tela-conta__painel form .botao--bloco { margin-top: 0; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -277,7 +282,7 @@ main.tela-conta__painel {
     flex: none; width: calc(100% - 2 * var(--espaco-4)); max-width: 30rem; margin: 0 auto 8vh;
     padding: var(--espaco-6) var(--espaco-5); border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
   }
-  .tela-conta--painel .tela-conta__marca { min-height: 42vh; }
+  .tela-conta--painel .tela-conta__marca { flex: none; min-height: 42vh; }
   .tela-conta--painel main.tela-conta__painel { margin-top: -64px; padding-top: var(--espaco-6); }
 }
 
