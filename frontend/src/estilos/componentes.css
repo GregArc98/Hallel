@@ -1,8 +1,6 @@
 /* Estilos dos componentes visuais (casca, camadas, listas). Usa os tokens de tokens.css. */
 
 /* Provisório até as Tasks 3 e 5 redesenharem Início e Ministério. */
-.cartao { background: var(--cor-superficie-baixa); border-radius: var(--raio-g); padding: var(--espaco-4); margin: var(--espaco-4) 0; }
-.contador { font-weight: 700; }
 .lista { list-style: none; padding: 0; margin: 0; }
 .lista__item { background: var(--cor-superficie-baixa); border-radius: var(--raio-g); padding: var(--espaco-4); margin: 0 0 var(--espaco-3); }
 .funcoes { border: 0; padding: 0; margin: var(--espaco-3) 0; }
@@ -75,3 +73,27 @@
 
 @keyframes aparecer { from { opacity: 0; } }
 @keyframes deslizar-esquerda { from { transform: translateX(-100%); } }
+
+/* ---------- Cartões do Início ---------- */
+.bolha-icone {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--raio-m);
+  background: var(--cor-recipiente-secundario); color: var(--cor-sobre-recipiente-secundario);
+}
+.cartao-vazio {
+  display: flex; align-items: center; gap: var(--espaco-4); padding: var(--espaco-4);
+  border-radius: var(--raio-g); background: var(--cor-superficie-baixa); box-shadow: var(--sombra-1);
+}
+.cartao-vazio p { margin: 0; color: var(--cor-texto-suave); }
+.cartao-acao {
+  display: flex; align-items: center; gap: var(--espaco-4); padding: var(--espaco-4); min-height: 76px;
+  border-radius: var(--raio-g); background: var(--cor-superficie-media); color: var(--cor-texto); text-decoration: none; font-weight: 400;
+  transition: background-color 150ms;
+}
+.cartao-acao:hover { background: var(--cor-superficie-alta); }
+.cartao-acao__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cartao-acao__titulo { font: var(--texto-subtitulo); }
+.cartao-acao__apoio { font: var(--texto-apoio); color: var(--cor-texto-suave); }
+.selo {
+  flex: none; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 var(--espaco-2);
+  border-radius: 14px; background: var(--cor-erro); color: var(--cor-sobre-erro); font: var(--texto-rotulo); font-weight: 700;
+}
