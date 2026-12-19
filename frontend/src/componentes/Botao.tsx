@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { Icone, type NomeIcone } from "./Icone";
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+type Props = ComponentProps<"button"> & {
   variante?: "primario" | "contorno" | "tonal" | "texto" | "perigo";
   icone?: NomeIcone;
   bloco?: boolean;

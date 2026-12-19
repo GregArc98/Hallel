@@ -97,3 +97,40 @@
   flex: none; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 var(--espaco-2);
   border-radius: 14px; background: var(--cor-erro); color: var(--cor-sobre-erro); font: var(--texto-rotulo); font-weight: 700;
 }
+
+/* ---------- Camadas: folha, diálogo, menu de ações ---------- */
+.veu--camada { z-index: 30; }
+.folha {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 31;
+  max-width: 640px; margin: 0 auto; max-height: 90vh; overflow-y: auto;
+  padding: var(--espaco-3) var(--espaco-5) calc(var(--espaco-5) + env(safe-area-inset-bottom));
+  background: var(--cor-superficie-baixa); border-radius: var(--raio-xg) var(--raio-xg) 0 0; box-shadow: var(--sombra-3);
+  animation: subir 250ms var(--curva-entrada);
+}
+.folha__alca { width: 32px; height: 4px; border-radius: 2px; margin: 0 auto var(--espaco-4); background: var(--cor-texto-suave); opacity: 0.4; }
+.folha__titulo { margin: 0 0 var(--espaco-3); }
+.folha__acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--espaco-2); margin-top: var(--espaco-5); }
+
+.dialogo {
+  position: fixed; z-index: 31; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(400px, calc(100vw - 48px)); padding: var(--espaco-5);
+  background: var(--cor-superficie-alta); border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
+  animation: aparecer 150ms ease-out;
+}
+.dialogo__titulo { margin: 0 0 var(--espaco-3); font: var(--texto-tela); font-size: 1.5rem; line-height: 2rem; }
+.dialogo__texto { margin: 0; color: var(--cor-texto-suave); }
+.dialogo__acoes { display: flex; justify-content: flex-end; gap: var(--espaco-2); margin-top: var(--espaco-5); }
+.botao--sem-borda { border-color: transparent; padding: 0 var(--espaco-3); }
+
+.menu-acoes { position: relative; flex: none; }
+.menu-acoes__lista {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 15; min-width: 260px; padding: var(--espaco-2) 0;
+  background: var(--cor-superficie-media); border-radius: var(--raio-p); box-shadow: var(--sombra-3);
+  animation: aparecer 120ms ease-out;
+}
+.menu-acoes__lista .item-menu { border-radius: 0; min-height: 52px; color: var(--cor-texto); }
+.menu-acoes__lista .item-menu .icone { color: var(--cor-texto-suave); }
+.item-menu--perigo, .menu-acoes__lista .item-menu--perigo, .menu-acoes__lista .item-menu--perigo .icone { color: var(--cor-erro); }
+.divisor--menu { margin: var(--espaco-2) 0; }
+
+@keyframes subir { from { transform: translateY(100%); } }
