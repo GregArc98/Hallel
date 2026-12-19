@@ -121,7 +121,7 @@ frontend/
 
 ---
 
-### Tarefa 1: Esqueleto do backend com banco de testes
+### Task 1: Esqueleto do backend com banco de testes
 
 **Files:**
 - Create: `docker-compose.yml`, `docker/initdb/criar-teste.sql`, `.gitignore`
@@ -196,7 +196,7 @@ def test_saude_responde_ok_e_banco_acessivel(client):
 
 ---
 
-### Tarefa 2: Modelos e migração de contas e ministérios
+### Task 2: Modelos e migração de contas e ministérios
 
 **Files:**
 - Create: `backend/src/hallel/contas/modelos.py`, `backend/src/hallel/ministerios/modelos.py`
@@ -255,7 +255,7 @@ def test_membro_com_varias_funcoes(db): ...     # membro.funcoes = [baixo, vocal
 
 ---
 
-### Tarefa 3: Senhas e tokens
+### Task 3: Senhas e tokens
 
 **Files:**
 - Create: `backend/src/hallel/contas/seguranca.py`
@@ -290,7 +290,7 @@ def test_tokens_sao_unicos_e_hash_deterministico():
 
 ---
 
-### Tarefa 4: Cadastro, login, logout, `/api/eu` e limite de tentativas
+### Task 4: Cadastro, login, logout, `/api/eu` e limite de tentativas
 
 **Files:**
 - Create: `backend/src/hallel/contas/{esquemas,servico,dependencias,rotas}.py`
@@ -371,7 +371,7 @@ def test_eu_sem_cookie_401(client): ...             # detail == "Entre na sua co
 
 ---
 
-### Tarefa 5: E-mail e recuperação de senha
+### Task 5: E-mail e recuperação de senha
 
 **Files:**
 - Create: `backend/src/hallel/email/mailer.py`
@@ -434,7 +434,7 @@ def test_smtp_mailer_monta_mensagem(monkeypatch): ...                    # smtpl
 
 ---
 
-### Tarefa 6: Código de convite, criação do ministério e CLI
+### Task 6: Código de convite, criação do ministério e CLI
 
 **Files:**
 - Create: `backend/src/hallel/ministerios/codigo.py`, `backend/src/hallel/ministerios/servico.py`, `backend/src/hallel/cli.py`
@@ -475,7 +475,7 @@ def test_cli_sem_pessoa_sai_com_erro(db, capsys): ...    # SystemExit(1) + mensa
 
 ---
 
-### Tarefa 7: Entrada por convite e gestão de membros pelo líder
+### Task 7: Entrada por convite e gestão de membros pelo líder
 
 **Files:**
 - Create: `backend/src/hallel/ministerios/{esquemas,permissoes,rotas}.py`
@@ -553,7 +553,7 @@ def test_criar_funcao_repetida_409(client_lider, ministerio): ...
 
 ---
 
-### Tarefa 8: Esqueleto do frontend (PWA, tema acessível, cliente da API e sessão)
+### Task 8: Esqueleto do frontend (PWA, tema acessível, cliente da API e sessão)
 
 **Files:**
 - Create: `frontend/` com `npm create vite@latest frontend -- --template react-ts`
@@ -614,7 +614,7 @@ test("RotaProtegida com ministério pendente redireciona para /ministerio/aguard
 
 ---
 
-### Tarefa 9: Telas de conta (entrar, cadastro, esqueci e redefinir senha)
+### Task 9: Telas de conta (entrar, cadastro, esqueci e redefinir senha)
 
 **Files:**
 - Create: `frontend/src/paginas/{Entrar,Cadastro,EsqueciSenha,RedefinirSenha}.tsx` e os `.test.tsx` correspondentes
@@ -664,7 +664,7 @@ test("Redefinir mostra erro de link usado", ...);                  // "Este link
 
 ---
 
-### Tarefa 10: Telas de ministério (entrar por convite, aguardando, início e membros do líder)
+### Task 10: Telas de ministério (entrar por convite, aguardando, início e membros do líder)
 
 **Files:**
 - Create: `frontend/src/paginas/{EntrarMinisterio,AguardandoAprovacao,Inicio}.tsx`, `frontend/src/paginas/lider/Membros.tsx` e os testes correspondentes
@@ -724,7 +724,7 @@ test("Membro comum em /lider/membros é redirecionado para /", ...);
 
 ---
 
-### Tarefa 11: Integração contínua
+### Task 11: Integração contínua
 
 **Files:**
 - Create: `.github/workflows/ci.yml`
@@ -743,7 +743,7 @@ test("Membro comum em /lider/membros é redirecionado para /", ...);
 
 ---
 
-### Tarefa 12: Deploy gratuito e medição do primeiro acesso
+### Task 12: Deploy gratuito e medição do primeiro acesso
 
 **Files:**
 - Create: `backend/Dockerfile`, `frontend/functions/api/[[path]].ts`, `docs/deploy.md`
