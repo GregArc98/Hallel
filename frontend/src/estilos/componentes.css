@@ -217,7 +217,9 @@ main.tela-conta__conteudo {
 /* Nas telas verdes: o rodapé vem logo depois do formulário e o calendário do campo de data fica claro. */
 .tela-conta--verde .tela-conta__rodape { margin-top: var(--espaco-5); padding-top: 0; }
 .tela-conta--verde .campo__entrada { color-scheme: dark; }
-.tela-conta--verde main.tela-conta__conteudo { padding-top: var(--espaco-6); }
+/* Título e formulário formam um bloco só, centralizado na altura: a sobra fica dividida em cima e embaixo. */
+.tela-conta--verde { justify-content: center; padding: var(--espaco-5) 0 calc(var(--espaco-6) + env(safe-area-inset-bottom)); }
+.tela-conta--verde main.tela-conta__conteudo { flex: none; padding-top: var(--espaco-5); }
 .tela-conta > main > .botao, .tela-conta__cartao > .botao { margin-top: var(--espaco-2); }
 .tela-conta__cartao {
   --cor-fundo: #0b5239;
@@ -278,7 +280,7 @@ main.tela-conta__painel {
   .folha__alca { display: none; }
 
   .tela-conta__marca { padding: 12vh var(--espaco-4) 6vh; }
-  .tela-conta__barra { max-width: 30rem; width: 100%; margin: 4vh auto 0; padding-left: 0; }
+  .tela-conta__barra { max-width: 30rem; width: 100%; margin: 0 auto; }
   main.tela-conta__painel {
     flex: none; width: calc(100% - 2 * var(--espaco-4)); max-width: 30rem; margin: 0 auto 8vh;
     padding: var(--espaco-6) var(--espaco-5); border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
