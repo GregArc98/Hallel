@@ -1,12 +1,14 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from hallel import relogio
+from hallel.config import get_settings
 from hallel.contas.esquemas import CadastroEntrada, FuncaoSaida, MinisterioDoUsuario
-from hallel.contas.modelos import Pessoa, Sessao, TentativaLogin
+from hallel.contas.modelos import Pessoa, Sessao, TentativaLogin, TokenSenha
 from hallel.contas.seguranca import (
     hash_senha,
     hash_token,
@@ -14,11 +16,13 @@ from hallel.contas.seguranca import (
     verificar_senha,
     verificar_senha_ficticia,
 )
+from hallel.email.mailer import Mailer
 from hallel.ministerios.modelos import Membro, StatusMembro
 
 DURACAO_SESSAO = timedelta(days=180)
 JANELA_TENTATIVAS = timedelta(minutes=15)
 MAX_FALHAS = 5
+VALIDADE_TOKEN_SENHA = {"email": timedelta(minutes=60), "lider": timedelta(hours=24)}
 
 
 class EmailJaCadastrado(Exception):
@@ -30,6 +34,10 @@ class CredenciaisInvalidas(Exception):
 
 
 class MuitasTentativas(Exception):
+    pass
+
+
+class TokenInvalido(Exception):
     pass
 
 
@@ -134,3 +142,57 @@ def ministerios_da_pessoa(db: Session, pessoa: Pessoa) -> list[MinisterioDoUsuar
         )
         for m in vinculos
     ]
+
+
+def gerar_token_senha(
+    db: Session, pessoa: Pessoa, origem: Literal["email", "lider"]
+) -> tuple[str, datetime]:
+    token = novo_token()
+    expira_em = relogio.agora() + VALIDADE_TOKEN_SENHA[origem]
+    db.add(
+        TokenSenha(
+            pessoa_id=pessoa.id,
+            token_hash=hash_token(token),
+            expira_em=expira_em,
+            origem=origem,
+        )
+    )
+    db.commit()
+    return token, expira_em
+
+
+def url_redefinicao(token: str) -> str:
+    return f"{get_settings().app_url}/redefinir-senha?token={token}"
+
+
+def montar_email_redefinicao(token: str) -> tuple[str, str]:
+    texto = (
+        "Olá!\n\n"
+        "Recebemos um pedido para criar uma nova senha no Hallel. "
+        f"Abra este link para escolher a nova senha:\n\n{url_redefinicao(token)}\n\n"
+        "O link vale por 60 minutos. Se você não pediu, ignore esta mensagem.\n"
+    )
+    return "Hallel: redefinir sua senha", texto
+
+
+def solicitar_redefinicao(db: Session, mailer: Mailer, email: str) -> None:
+    pessoa = db.scalar(select(Pessoa).where(Pessoa.email == normalizar_email(email)))
+    if pessoa is None:
+        return
+    token, _ = gerar_token_senha(db, pessoa, "email")
+    assunto, texto = montar_email_redefinicao(token)
+    mailer.enviar(pessoa.email, assunto, texto)
+
+
+def redefinir_senha(db: Session, token: str, nova_senha: str) -> None:
+    registro = db.scalar(
+        select(TokenSenha).where(TokenSenha.token_hash == hash_token(token)).with_for_update()
+    )
+    agora = relogio.agora()
+    if registro is None or registro.usado_em is not None or registro.expira_em <= agora:
+        raise TokenInvalido
+    registro.usado_em = agora
+    pessoa = db.get(Pessoa, registro.pessoa_id)
+    pessoa.senha_hash = hash_senha(nova_senha)
+    db.execute(delete(Sessao).where(Sessao.pessoa_id == pessoa.id))
+    db.commit()

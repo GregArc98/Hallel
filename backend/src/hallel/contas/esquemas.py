@@ -30,6 +30,15 @@ class LoginEntrada(BaseModel):
     senha: Annotated[str, StringConstraints(max_length=128)]
 
 
+class EsqueciEntrada(BaseModel):
+    email: Annotated[str, StringConstraints(max_length=254)]
+
+
+class RedefinirEntrada(BaseModel):
+    token: Annotated[str, StringConstraints(max_length=128)]
+    senha: Annotated[str, StringConstraints(min_length=8, max_length=128)]
+
+
 class PessoaSaida(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

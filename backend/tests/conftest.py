@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from hallel.db import engine, get_db
+from hallel.email.mailer import MailerMemoria, get_mailer
 from hallel.main import create_app
 
 RAIZ_BACKEND = Path(__file__).resolve().parent.parent
@@ -42,9 +43,15 @@ def db() -> Iterator[Session]:
 
 
 @pytest.fixture
-def client(db: Session) -> Iterator[TestClient]:
+def mailer() -> MailerMemoria:
+    return MailerMemoria()
+
+
+@pytest.fixture
+def client(db: Session, mailer: MailerMemoria) -> Iterator[TestClient]:
     app = create_app()
     app.dependency_overrides[get_db] = lambda: db
+    app.dependency_overrides[get_mailer] = lambda: mailer
     with TestClient(app) as c:
         yield c
 
