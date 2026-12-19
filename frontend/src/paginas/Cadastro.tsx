@@ -1,0 +1,61 @@
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { api, ApiErro } from "../api/cliente";
+import { Aviso } from "../componentes/Aviso";
+import { Botao } from "../componentes/Botao";
+import { Campo } from "../componentes/Campo";
+import { useSessao } from "../sessao/SessaoContexto";
+
+export function Cadastro() {
+  const { recarregar } = useSessao();
+  const navegar = useNavigate();
+  const [params] = useSearchParams();
+  const convite = params.get("convite");
+  const [nome, setNome] = useState("");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [nascimento, setNascimento] = useState("");
+  const [mostrar, setMostrar] = useState(false);
+  const [erro, setErro] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    if (enviando) return;
+    if (senha.length < 8) {
+      setErro("A senha precisa ter pelo menos 8 caracteres.");
+      return;
+    }
+    setErro("");
+    setEnviando(true);
+    try {
+      await api("/auth/cadastro", { metodo: "POST", corpo: { nome, email, senha, nascimento } });
+      await recarregar();
+      navegar(convite ? `/convite/${encodeURIComponent(convite)}` : "/", { replace: true });
+    } catch (falha) {
+      setErro(falha instanceof ApiErro ? falha.detalhe : "Algo deu errado. Tente de novo.");
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <main>
+      <h1>Criar conta</h1>
+      <form onSubmit={enviar}>
+        {erro && <Aviso tipo="erro">{erro}</Aviso>}
+        <Campo rotulo="Nome" autoComplete="name" required value={nome} onChange={(e) => setNome(e.target.value)} />
+        <Campo rotulo="E-mail" type="email" autoComplete="email" required value={email}
+          onChange={(e) => setEmail(e.target.value)} />
+        <Campo rotulo="Senha" type={mostrar ? "text" : "password"} autoComplete="new-password" required
+          ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)} />
+        <Botao variante="secundario" aria-pressed={mostrar} onClick={() => setMostrar(!mostrar)}>
+          Mostrar senha
+        </Botao>
+        <Campo rotulo="Data de nascimento" type="date" required value={nascimento}
+          onChange={(e) => setNascimento(e.target.value)} />
+        <Botao type="submit" bloco disabled={enviando}>Criar conta</Botao>
+      </form>
+      <p><Link to="/entrar">Já tenho conta</Link></p>
+    </main>
+  );
+}

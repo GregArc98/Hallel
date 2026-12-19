@@ -1,0 +1,71 @@
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, expect, test, vi } from "vitest";
+import { Cadastro } from "./Cadastro";
+import { json, montar, simularApi } from "./apoio-teste";
+
+afterEach(() => vi.unstubAllGlobals());
+
+async function preencher(senha = "segredo123") {
+  await userEvent.type(await screen.findByLabelText("Nome"), "Ana Souza");
+  await userEvent.type(screen.getByLabelText("E-mail"), "ana@x.com");
+  await userEvent.type(screen.getByLabelText("Senha"), senha);
+  await userEvent.type(screen.getByLabelText("Data de nascimento"), "1990-05-17");
+  await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+}
+
+test("Cadastro envia nascimento como AAAA-MM-DD e vai para /", async () => {
+  const chamadas = simularApi(() => json(201, { id: 1 }));
+  montar(<Cadastro />, "/cadastro", "/cadastro");
+  await preencher();
+  expect(await screen.findByText("local:/")).toBeInTheDocument();
+  expect(chamadas[0]).toEqual({
+    caminho: "/auth/cadastro",
+    metodo: "POST",
+    corpo: { nome: "Ana Souza", email: "ana@x.com", senha: "segredo123", nascimento: "1990-05-17" },
+  });
+});
+
+test("Cadastro com convite vai para /convite/CODIGO", async () => {
+  simularApi(() => json(201, { id: 1 }));
+  montar(<Cadastro />, "/cadastro", "/cadastro?convite=AB3K9XQ2");
+  await preencher();
+  expect(await screen.findByText("local:/convite/AB3K9XQ2")).toBeInTheDocument();
+});
+
+test("Cadastro recusa senha curta sem chamar a API", async () => {
+  const chamadas = simularApi(() => json(201, { id: 1 }));
+  montar(<Cadastro />, "/cadastro", "/cadastro");
+  await preencher("curta");
+  expect(await screen.findByRole("alert")).toHaveTextContent("A senha precisa ter pelo menos 8 caracteres.");
+  expect(chamadas).toHaveLength(0);
+});
+
+test("Cadastro mostra o erro de e-mail repetido", async () => {
+  simularApi(() => json(409, { detail: "Já existe uma conta com este e-mail." }));
+  montar(<Cadastro />, "/cadastro", "/cadastro");
+  await preencher();
+  expect(await screen.findByRole("alert")).toHaveTextContent("Já existe uma conta com este e-mail.");
+});
+
+test("Cadastro alterna a visibilidade da senha e usa autocomplete", async () => {
+  simularApi(() => json(201));
+  montar(<Cadastro />, "/cadastro", "/cadastro");
+  const senha = await screen.findByLabelText("Senha");
+  expect(senha).toHaveAttribute("type", "password");
+  expect(senha).toHaveAttribute("autocomplete", "new-password");
+  expect(screen.getByLabelText("Nome")).toHaveAttribute("autocomplete", "name");
+  expect(screen.getByLabelText("E-mail")).toHaveAttribute("autocomplete", "email");
+  const botao = screen.getByRole("button", { name: "Mostrar senha" });
+  expect(botao).toHaveAttribute("aria-pressed", "false");
+  await userEvent.click(botao);
+  expect(senha).toHaveAttribute("type", "text");
+  expect(botao).toHaveAttribute("aria-pressed", "true");
+});
+
+test("Cadastro desabilita o botão durante o envio", async () => {
+  simularApi(() => new Promise<Response>(() => {}));
+  montar(<Cadastro />, "/cadastro", "/cadastro");
+  await preencher();
+  expect(screen.getByRole("button", { name: "Criar conta" })).toBeDisabled();
+});
