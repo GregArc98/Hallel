@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallel: Membros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=swap" rel="stylesheet">
+<style>
+/* ---------- Moldura da página ---------- */
+* { box-sizing:border-box; }
+body { margin:0; background:#e7e7e4; color:#1c1c1c; font:16px/1.5 system-ui, sans-serif; }
+.topo-pg { padding:20px 16px 4px; max-width:1240px; margin:0 auto; }
+.topo-pg h1 { margin:0 0 4px; font-size:22px; }
+.topo-pg p { margin:0; color:#555; max-width:780px; }
+.telas { display:flex; flex-wrap:wrap; gap:28px; justify-content:center; padding:24px 16px 48px; }
+.tela { margin:0; width:370px; }
+.tela figcaption { text-align:center; font-size:14px; color:#555; margin-bottom:8px; }
+.tela figcaption b { display:block; color:#1c1c1c; font-size:15px; }
+.ref { width:370px; height:800px; border-radius:34px; border:7px solid #0a0a0a; overflow:hidden; background:#111; }
+.ref img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+
+/* ---------- Tokens Material 3 (esquema Fidelity, semente #037751, verde do logo da PIBSC) ---------- */
+.m3 {
+  --primary:#005c3d; --on-primary:#ffffff; --primary-container:#037751; --on-primary-container:#ffffff; --primary-container-suave:#b7f5d6;
+  --secondary-container:#c3e8d2; --on-secondary-container:#1d3a2b;
+  --surface:#f6fbf5; --surface-low:#f0f5ef; --surface-c:#ebefe9; --surface-high:#e5e9e4; --surface-highest:#dfe4de; --surface-lowest:#ffffff;
+  --on-surface:#181d1a; --on-surface-variant:#3e4942; --outline:#6e7a72; --outline-variant:#bec9c0;
+  --tom:#c00002; --erro:#ba1a1a; --on-erro:#ffffff;
+  --sombra-1:0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15);
+  --sombra-3:0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
+}
+.m3.escuro {
+  --primary:#7bd9ab; --on-primary:#003824; --primary-container:#037751; --on-primary-container:#ffffff; --primary-container-suave:#b7f5d6;
+  --secondary-container:#2f503f; --on-secondary-container:#c3e8d2;
+  --surface:#101411; --surface-low:#181d1a; --surface-c:#1c211d; --surface-high:#262b28; --surface-highest:#313632; --surface-lowest:#0a0f0c;
+  --on-surface:#dfe4de; --on-surface-variant:#bec9c0; --outline:#88948b; --outline-variant:#3e4942;
+  --tom:#ff5542; --erro:#ffb4ab; --on-erro:#690005;
+}
+
+/* ---------- Escala de tipo M3, um passo acima para leitura confortável ---------- */
+.m3 { font-family:'Roboto Flex', Roboto, sans-serif; color:var(--on-surface); -webkit-font-smoothing:antialiased; }
+.headline-m { font-size:28px; line-height:36px; font-weight:400; letter-spacing:0; }
+.title-l { font-size:22px; line-height:28px; font-weight:500; }
+.title-m { font-size:18px; line-height:26px; font-weight:500; letter-spacing:.1px; }
+.body-l { font-size:18px; line-height:26px; font-weight:400; letter-spacing:.3px; }
+.body-m { font-size:16px; line-height:22px; font-weight:400; letter-spacing:.25px; color:var(--on-surface-variant); }
+.label-l { font-size:16px; line-height:22px; font-weight:500; letter-spacing:.1px; }
+.label-m { font-size:13px; line-height:18px; font-weight:500; letter-spacing:.5px; }
+
+.ms { font-family:'Material Symbols Rounded'; font-weight:400; font-style:normal; font-size:24px; line-height:1; letter-spacing:normal; text-transform:none;
+  display:inline-block; white-space:nowrap; direction:ltr; -webkit-font-feature-settings:'liga'; font-feature-settings:'liga'; font-variation-settings:'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.ms.cheio { font-variation-settings:'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+/* ---------- Aparelho ---------- */
+.aparelho { width:370px; height:800px; border-radius:34px; border:7px solid #0a0a0a; overflow:hidden; position:relative; background:var(--surface); }
+.status { height:36px; display:flex; align-items:center; justify-content:space-between; padding:0 22px 0 26px; font-size:15px; font-weight:500; color:var(--on-surface); }
+.status .ms { font-size:17px; }
+.status .dir { display:flex; gap:4px; align-items:center; }
+.rolagem { position:absolute; top:36px; bottom:80px; left:0; right:0; overflow-y:auto; scrollbar-width:none; }
+.rolagem::-webkit-scrollbar { display:none; }
+
+/* Barra superior */
+.barra-sup { display:flex; align-items:center; gap:4px; padding:8px 8px 8px 20px; min-height:64px; }
+.barra-sup .titulos { flex:1; }
+.barra-sup .sub { display:flex; align-items:center; gap:2px; color:var(--on-surface-variant); font-size:14px; font-weight:500; letter-spacing:.5px; text-transform:uppercase; }
+.bt-icone { width:48px; height:48px; border-radius:50%; display:grid; place-items:center; color:var(--on-surface-variant); position:relative; }
+.avatar { width:40px; height:40px; border-radius:50%; background:var(--primary-container); color:#fff; display:grid; place-items:center; font-size:16px; font-weight:500; margin:0 4px; }
+
+/* Cabeçalho de seção */
+.secao { display:flex; align-items:center; justify-content:space-between; padding:20px 20px 10px; }
+.bt-texto { color:var(--primary); font-size:16px; font-weight:500; letter-spacing:.1px; padding:10px 12px; margin:-10px -12px; border-radius:20px; }
+
+/* Cartão da próxima escala */
+.cartao-escala { margin:0 16px; border-radius:16px; overflow:hidden; background:var(--surface-low); box-shadow:var(--sombra-1); }
+.escuro .cartao-escala { background:var(--surface-c); }
+.faixa { background:var(--primary-container); color:var(--on-primary-container); padding:18px 20px; display:grid; grid-template-columns:1fr 1fr; align-items:center; }
+.hora { font-size:52px; line-height:56px; font-weight:500; letter-spacing:-1.5px; font-variant-numeric:tabular-nums; font-variation-settings:'opsz' 144; padding-right:16px; }
+.quando { border-left:1px solid rgba(255,255,255,.3); padding-left:16px; }
+.quando .t { font-size:20px; line-height:25px; font-weight:500; }
+.quando .d { font-size:15px; line-height:20px; color:var(--primary-container-suave); margin-top:2px; }
+.chips { display:flex; gap:8px; flex-wrap:wrap; padding:14px 16px 4px; }
+.chip { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px 0 10px; border-radius:8px; border:1px solid var(--outline-variant); font-size:15px; font-weight:500; color:var(--on-surface-variant); }
+.chip .ms { font-size:20px; color:var(--primary); }
+.chip.preenchido { background:var(--secondary-container); color:var(--on-secondary-container); border-color:transparent; }
+.chip.preenchido .ms { color:var(--on-secondary-container); }
+.roteiro { list-style:none; margin:6px 0 0; padding:0; }
+.roteiro li { display:flex; align-items:center; gap:16px; min-height:64px; padding:8px 20px 8px 16px; }
+.roteiro li + li { border-top:1px solid var(--outline-variant); }
+.num { width:28px; height:28px; border-radius:50%; background:var(--surface-highest); color:var(--on-surface-variant); display:grid; place-items:center; font-size:14px; font-weight:500; flex:none; }
+.roteiro .txt { flex:1; min-width:0; }
+.roteiro .txt .body-m { font-size:15px; }
+.tom { font-size:24px; line-height:28px; font-weight:700; color:var(--tom); min-width:32px; text-align:right; font-variation-settings:'opsz' 48; }
+.acoes { display:flex; gap:8px; padding:12px 16px 16px; }
+.bt { flex:1; height:48px; border-radius:24px; display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:16px; font-weight:500; letter-spacing:.1px; padding:0 16px; }
+.bt .ms { font-size:20px; }
+.bt-cheio { background:var(--primary); color:var(--on-primary); }
+.bt-contorno { border:1px solid var(--outline); color:var(--primary); }
+.bt-tonal { background:var(--secondary-container); color:var(--on-secondary-container); flex:none; }
+.bt-so-texto { color:var(--primary); flex:none; padding:0 12px; }
+
+/* Cartões de lista */
+.cartao-lista { margin:0 16px 10px; border-radius:16px; background:var(--surface-c); padding:16px; display:flex; gap:16px; align-items:flex-start; }
+.escuro .cartao-lista { background:var(--surface-high); }
+.icone-bolha { width:40px; height:40px; border-radius:12px; background:var(--secondary-container); color:var(--on-secondary-container); display:grid; place-items:center; flex:none; }
+.cartao-lista .txt { flex:1; }
+.cartao-lista .acoes-dir { display:flex; justify-content:flex-end; gap:4px; margin-top:10px; }
+.cartao-lista .bt { height:44px; }
+.selo { min-width:24px; height:24px; padding:0 7px; border-radius:12px; background:var(--erro); color:var(--on-erro); display:grid; place-items:center; font-size:13px; font-weight:600; }
+
+/* Barra de navegação M3 */
+.nav { position:absolute; left:0; right:0; bottom:0; height:80px; background:var(--surface-c); display:flex; padding:12px 0 16px; }
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--on-surface-variant); }
+.nav-item .ind { width:64px; height:32px; border-radius:16px; display:grid; place-items:center; position:relative; }
+.nav-item.ativo { color:var(--on-surface); }
+.nav-item.ativo .ind { background:var(--secondary-container); color:var(--on-secondary-container); }
+.nav-item.ativo .ms { font-variation-settings:'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+.nav-item .label-m { font-size:13px; }
+.nav-item.ativo .label-m { font-weight:700; }
+.nav-item .badge { position:absolute; top:-2px; left:34px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--erro); color:var(--on-erro); font-size:11px; font-weight:600; display:grid; place-items:center; }
+.espaco { height:16px; }
+
+/* Menu lateral (gaveta modal do M3) */
+.veu { position:absolute; inset:0; background:rgba(0,0,0,.4); z-index:5; }
+.gaveta { position:absolute; top:0; bottom:0; left:0; width:304px; z-index:6; background:var(--surface-low); border-radius:0 16px 16px 0;
+  padding:44px 12px 16px; display:flex; flex-direction:column; box-shadow:var(--sombra-3); }
+.escuro .gaveta { background:var(--surface-c); }
+.perfil-gaveta { display:flex; align-items:center; gap:14px; padding:16px; border-radius:16px; background:var(--primary-container); color:#fff; margin-bottom:8px; }
+.perfil-gaveta .foto { width:52px; height:52px; border-radius:50%; background:rgba(255,255,255,.2); display:grid; place-items:center; font-size:20px; font-weight:500; flex:none; }
+.perfil-gaveta .nome { font-size:19px; line-height:24px; font-weight:500; }
+.perfil-gaveta .mail { font-size:14px; line-height:20px; color:var(--primary-container-suave); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:180px; }
+.rotulo-gaveta { font-size:14px; font-weight:500; letter-spacing:.1px; color:var(--on-surface-variant); padding:16px 16px 8px; }
+.item-gaveta { display:flex; align-items:center; gap:14px; height:56px; padding:0 16px; border-radius:28px; font-size:17px; font-weight:500; color:var(--on-surface-variant); }
+.item-gaveta .ms { color:var(--on-surface-variant); }
+.item-gaveta .extra { margin-left:auto; min-width:28px; height:24px; padding:0 8px; border-radius:12px; background:var(--secondary-container); color:var(--on-secondary-container); font-size:14px; font-weight:600; display:grid; place-items:center; }
+.divisor { height:1px; background:var(--outline-variant); margin:8px 16px; }
+.gaveta .fim { margin-top:auto; }
+
+/* ---------- Membros ---------- */
+.cartao-pend { margin:0 16px 10px; border-radius:16px; background:var(--surface-c); padding:16px; }
+.escuro .cartao-pend { background:var(--surface-high); }
+.pessoa-topo { display:flex; align-items:center; gap:14px; }
+.ini { width:40px; height:40px; border-radius:50%; background:var(--secondary-container); color:var(--on-secondary-container); display:grid; place-items:center; font-size:16px; font-weight:500; flex:none; }
+.rotulo-campo { font-size:14px; font-weight:500; letter-spacing:.1px; color:var(--on-surface-variant); margin:14px 0 8px; }
+.filtros { display:flex; flex-wrap:wrap; gap:8px; }
+.filtro { display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 16px; border-radius:8px; border:1px solid var(--outline); font-size:16px; font-weight:500; color:var(--on-surface-variant); }
+.filtro .ms { font-size:18px; display:none; }
+.filtro.marcado { background:var(--secondary-container); border-color:transparent; color:var(--on-secondary-container); padding-left:10px; }
+.filtro.marcado .ms { display:inline-block; }
+.bt-bloco { width:100%; margin-top:16px; }
+.bt-desativado { background:color-mix(in srgb, var(--on-surface) 12%, transparent); color:color-mix(in srgb, var(--on-surface) 38%, transparent); }
+.ajuda { font-size:14px; color:var(--on-surface-variant); margin-top:6px; text-align:center; }
+.lista { margin:0 16px; border-radius:16px; background:var(--surface-low); overflow:visible; }
+.escuro .lista { background:var(--surface-c); }
+.item { position:relative; display:flex; align-items:center; gap:14px; min-height:72px; padding:8px 4px 8px 16px; }
+.item + .item { border-top:1px solid var(--outline-variant); }
+.item .txt { flex:1; min-width:0; }
+.voce { font-size:13px; font-weight:500; color:var(--primary); margin-left:6px; }
+.menu { position:absolute; z-index:4; right:8px; top:56px; min-width:250px; padding:8px 0; border-radius:8px; background:var(--surface-c); box-shadow:var(--sombra-3); }
+.escuro .menu { background:var(--surface-high); }
+.menu-item { display:flex; align-items:center; gap:12px; height:52px; padding:0 16px; font-size:16px; color:var(--on-surface); }
+.menu-item .ms { color:var(--on-surface-variant); font-size:22px; }
+.menu-item.perigo, .menu-item.perigo .ms { color:var(--erro); }
+.menu .divisor { margin:8px 0; }
+.convite { margin:0 16px; border-radius:16px; background:var(--surface-c); padding:20px; }
+.escuro .convite { background:var(--surface-high); }
+.codigo { font-size:36px; line-height:44px; font-weight:500; letter-spacing:4px; font-variant-numeric:tabular-nums; margin:4px 0 2px; }
+.convite .acoes { padding:16px 0 0; }
+
+.folha { position:absolute; left:0; right:0; bottom:0; z-index:6; background:var(--surface-low); border-radius:28px 28px 0 0; padding:12px 24px 24px; box-shadow:var(--sombra-3); }
+.escuro .folha { background:var(--surface-c); }
+.alca { width:32px; height:4px; border-radius:2px; background:var(--on-surface-variant); opacity:.4; margin:0 auto 20px; }
+.folha .acoes { padding:20px 0 0; justify-content:flex-end; }
+.campo-link { margin-top:16px; border:1px solid var(--outline); border-radius:4px; padding:14px 16px; font-size:15px; color:var(--on-surface); word-break:break-all; position:relative; }
+.campo-link .legenda { position:absolute; top:-10px; left:12px; padding:0 4px; font-size:13px; color:var(--on-surface-variant); background:var(--surface-low); }
+.escuro .campo-link .legenda { background:var(--surface-c); }
+.dialogo { position:absolute; z-index:6; left:24px; right:24px; top:50%; transform:translateY(-50%); background:var(--surface-high); border-radius:28px; padding:24px; box-shadow:var(--sombra-3); }
+.escuro .dialogo { background:var(--surface-highest); }
+.dialogo .icone-top { display:block; text-align:center; color:var(--erro); margin-bottom:16px; }
+.dialogo .ms { font-size:28px; }
+.dialogo h2 { margin:0 0 12px; text-align:center; font-size:24px; line-height:32px; font-weight:400; }
+.dialogo p { margin:0; }
+.dialogo .acoes-dir { display:flex; justify-content:flex-end; gap:8px; margin-top:24px; }
+.bt-recusar { border:1px solid var(--erro); color:var(--erro); }
+.bt-perigo { color:var(--erro); flex:none; padding:0 12px; }
+.contador { font-size:14px; font-weight:500; color:var(--on-surface-variant); margin-left:6px; }
+</style>
+</head>
+<body>
+<header class="topo-pg">
+  <h1>Hallel: Membros em alta fidelidade</h1>
+  <p>A aba Ministério, que só o líder vê, no mesmo padrão do Início (Material 3, cores do verde da igreja). Cada pessoa tem um ⋮ com as ações raras. As ações perigosas pedem confirmação. Nomes e e-mails são ilustrativos.</p>
+</header>
+<div class="telas" id="telas"></div>
+
+<script>
+const ms = (n, extra = '') => `<span class="ms ${extra}" aria-hidden="true">${n}</span>`;
+const FUNCOES = ['Vocal', 'Violão', 'Teclado', 'Guitarra', 'Baixo', 'Bateria'];
+const filtros = (marcadas) => `<div class="filtros">${FUNCOES.map((f) => `<span class="filtro ${marcadas.includes(f) ? 'marcado' : ''}">${ms('check')}${f}</span>`).join('')}</div>`;
+const PENDENTES = [
+  { ini: 'AS', nome: 'Ana Beatriz Souza', email: 'ana.souza@email.com', nasc: '14/03/2001', marcadas: ['Vocal'] },
+  { ini: 'SA', nome: 'Sérgio Almeida', email: 'sergio.almeida@email.com', nasc: '02/09/1958', marcadas: [] },
+];
+const ATIVOS = [
+  ['DL', 'Débora Lima', 'Vocal'], ['LP', 'Lucas Pereira', 'Bateria'], ['MO', 'Marta Oliveira', 'Teclado, Vocal'],
+  ['MA', 'Matheus Arcanjo', 'Violão, Vocal', true], ['RN', 'Rafael Nunes', 'Baixo'], ['TR', 'Tiago Ramos', 'Guitarra'],
+];
+const nav = () => {
+  const itens = [['home', 'Início'], ['calendar_month', 'Escalas'], ['library_music', 'Repertório'], ['notifications', 'Avisos', 0, 1], ['groups', 'Ministério', true]];
+  return `<nav class="nav">${itens.map(([i, r, a, b]) => `<div class="nav-item ${a ? 'ativo' : ''}"><span class="ind">${ms(i)}${b ? `<span class="badge">${b}</span>` : ''}</span><span class="label-m">${r}</span></div>`).join('')}</nav>`;
+};
+const MENU = `<div class="menu" role="menu">
+  <div class="menu-item">${ms('edit')}Editar funções</div>
+  <div class="menu-item">${ms('key')}Gerar link de nova senha</div>
+  <div class="divisor"></div>
+  <div class="menu-item perigo">${ms('person_remove')}Remover do ministério</div></div>`;
+
+function membros({ menuAberto = false } = {}) {
+  return `
+  <div class="status"><span>10:44</span><span class="dir">${ms('signal_cellular_alt', 'cheio')}${ms('wifi', 'cheio')}${ms('battery_5_bar', 'cheio')}</span></div>
+  <div class="rolagem">
+    <div class="barra-sup">
+      <span class="bt-icone" style="color:var(--on-surface);margin-left:-12px">${ms('menu')}</span>
+      <div class="titulos"><div class="headline-m">Ministério</div><div class="sub">Louvor PIBSC</div></div>
+    </div>
+
+    <div class="secao"><span class="title-l">Esperando aprovação<span class="contador">2</span></span></div>
+    ${PENDENTES.map((p) => `<div class="cartao-pend">
+      <div class="pessoa-topo"><span class="ini">${p.ini}</span><span><div class="title-m">${p.nome}</div><div class="body-m">${p.email} · ${p.nasc}</div></span></div>
+      <div class="rotulo-campo">Funções</div>${filtros(p.marcadas)}
+      <div class="acoes" style="padding:16px 0 0">${p.marcadas.length
+        ? `<span class="bt bt-cheio">${ms('check')}Aprovar</span>`
+        : `<span class="bt bt-desativado">${ms('check')}Aprovar</span>`}<span class="bt bt-recusar">${ms('close')}Recusar</span></div>${p.marcadas.length ? '' : '<div class="ajuda">Para aprovar, escolha ao menos uma função</div>'}
+    </div>`).join('')}
+
+    <div class="secao"><span class="title-l">Membros<span class="contador">6</span></span></div>
+    <div class="lista">${ATIVOS.map(([i, n, f, eu], k) => `<div class="item"><span class="ini">${i}</span><span class="txt"><div class="body-l">${n}${eu ? '<span class="voce">você</span>' : ''}</div><div class="body-m">${f}</div></span><span class="bt-icone">${ms('more_vert')}</span>${menuAberto && k === 2 ? MENU : ''}</div>`).join('')}</div>
+
+    <div class="secao"><span class="title-l">Convite</span></div>
+    <div class="convite"><div class="body-m">Código do ministério</div><div class="codigo">7K2Q9M</div><div class="body-m">Quem entrar com o código fica esperando sua aprovação.</div>
+      <div class="acoes"><span class="bt bt-cheio">${ms('share')}Compartilhar</span><span class="bt bt-so-texto">Gerar novo</span></div></div>
+    <div class="espaco"></div>
+  </div>
+  ${nav()}`;
+}
+const FOLHA_FUNCOES = `<div class="veu"></div><div class="folha">
+  <div class="alca"></div>
+  <div class="pessoa-topo"><span class="ini">MO</span><span><div class="title-l">Marta Oliveira</div><div class="body-m">Escolha as funções dela no ministério</div></span></div>
+  <div class="rotulo-campo" style="margin-top:20px">Funções</div>${filtros(['Vocal', 'Teclado'])}
+  <div class="acoes"><span class="bt bt-so-texto">Cancelar</span><span class="bt bt-cheio" style="flex:none;padding:0 24px">Salvar</span></div></div>`;
+const FOLHA_LINK = `<div class="veu"></div><div class="folha">
+  <div class="alca"></div>
+  <div class="title-l">Link de nova senha</div>
+  <div class="body-m" style="margin-top:6px">Para a Marta criar uma senha nova. Vale por 24 horas e só funciona uma vez.</div>
+  <div class="campo-link"><span class="legenda">Link</span>…/redefinir-senha?token=8f3k2q…</div>
+  <div class="acoes" style="justify-content:stretch"><span class="bt bt-tonal" style="flex:1">${ms('content_copy')}Copiar</span><span class="bt bt-cheio">${ms('send')}WhatsApp</span></div></div>`;
+const DIALOGO = `<div class="veu"></div><div class="dialogo" role="alertdialog">
+  <span class="icone-top">${ms('person_remove')}</span>
+  <h2>Remover Marta Oliveira?</h2>
+  <p class="body-m">Ela deixa de ver as escalas e as músicas. Para voltar, precisa entrar com o convite e ser aprovada de novo.</p>
+  <div class="acoes-dir"><span class="bt bt-so-texto">Cancelar</span><span class="bt bt-perigo">Remover</span></div></div>`;
+
+const sobre = (extra) => membros() + extra;
+document.getElementById('telas').innerHTML = `
+  <figure class="tela"><figcaption><b>Claro</b>aprovações, membros e convite (role)</figcaption><div class="aparelho m3">${membros()}</div></figure>
+  <figure class="tela"><figcaption><b>Escuro</b>mesma tela</figcaption><div class="aparelho m3 escuro">${membros()}</div></figure>
+  <figure class="tela"><figcaption><b>⋮ aberto</b>na linha da Marta (role até Membros)</figcaption><div class="aparelho m3">${membros({ menuAberto: true })}</div></figure>
+  <figure class="tela"><figcaption><b>Editar funções</b>folha que sobe</figcaption><div class="aparelho m3">${sobre(FOLHA_FUNCOES)}</div></figure>
+  <figure class="tela"><figcaption><b>Link de nova senha</b>folha que sobe · escuro</figcaption><div class="aparelho m3 escuro">${sobre(FOLHA_LINK)}</div></figure>
+  <figure class="tela"><figcaption><b>Remover</b>pede confirmação</figcaption><div class="aparelho m3">${sobre(DIALOGO)}</div></figure>`;
+document.querySelectorAll('.aparelho').forEach((a, i) => { if (i === 2) a.querySelector('.rolagem').scrollTop = 560; });
+</script>
+</body>
+</html>

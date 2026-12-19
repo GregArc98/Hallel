@@ -285,3 +285,36 @@ Decisões do modelo:
 **Pedido do autor na aprovação:** a música tem um campo **artista**, e a biblioteca permite buscar por título ou por artista.
 
 **Sem pendências que impeçam o planejamento.**
+
+## 11. Identidade visual e navegação (rodada de design, 2026-12-19)
+
+Decidido com o autor depois de ver as telas em celular. As maquetes ficam em `docs/design/`: `inicio-m3.html`, `membros-m3.html` e `mapa-navegacao.html`. O mapa vale pela estrutura; o acabamento dele é o antigo.
+
+### Base
+
+- **Sistema de design:** Material 3, o mesmo dos apps Android que os membros já usam. Os componentes, medidas e estados seguem o padrão oficial, sem linguagem visual inventada.
+- **Cores:** esquema *Fidelity* gerado pela biblioteca oficial (`@material/material-color-utilities`), com semente **#037751** (verde do logo da PIBSC). O cartão da próxima escala usa esse verde exato.
+  - **Modo claro:** superfícies quase brancas com leve toque de verde.
+  - **Modo escuro:** neutro, o padrão do M3. O escuro em verde foi testado e descartado.
+- **Vermelho do tom:** o tom de cada música aparece **só como letra, em vermelho** (#C00002 no claro, #FF5542 no escuro), o vermelho da cruz da igreja. É a marca registrada do app. Nos acordes da cifra, o mesmo vermelho.
+- **Letra:** Figtree (arredondada, letras abertas; a Roboto foi trocada por parecer genérica), com a escala de tipo do M3 **um passo acima** (corpo de 18px), pensando nos membros mais velhos. A marca usa Outfit. As duas hospedadas junto do app, sem depender do Google Fonts.
+- **Ícones:** Material Symbols (arredondados). Entram como SVG no código, só os usados.
+
+- **Marca:** "hallel" em minúsculas (fonte Outfit), em que os dois pares de "l" viram barras de volume, como um equalizador; a última barra tem o vermelho do tom. O ícone do app são as quatro barras sobre o verde-escuro. Proposta B de `docs/design/marca-hallel.html`, escolhida em 2026-12-19.
+- **Telas de conta** (entrar, criar conta, recuperar senha, nova senha, convite, entrar no ministério, aguardando aprovação): fundo inteiro no verde-escuro do logo (#04422c). Entrar mostra só a marca no topo verde com ondas (sem título "Entrar" nem "Louvor PIBSC") e o formulário num painel claro que sobe por cima delas. As outras telas são todas verdes, com a seta de voltar à esquerda e o título branco no centro; o painel claro fica só no Entrar. Campos com ícone à esquerda e rótulo que flutua para a borda. Criar conta pede a senha duas vezes.
+
+### Navegação
+
+- **Barra de abas embaixo**, com o que é usado toda semana: Início, Escalas, Repertório e Avisos; o líder ganha **Ministério**. As abas entram conforme cada plano entrega a tela.
+- **Menu ≡ (gaveta lateral)** para o ocasional: cabeçalho com nome e e-mail, Meus dados, Aniversariantes, Notificações, Tamanho da letra, Tema claro ou escuro, Instalar o app e, separado embaixo, Sair. Cada item entra quando a função existir.
+- **⋮ em cada item** para ações raras ou perigosas (editar funções, link de senha, remover). As perigosas pedem confirmação numa janela.
+- **Botão +** só para o líder, para criar (culto especial, música).
+- **Folha que sobe de baixo** para escolhas curtas (editar funções, link de senha, pedir troca).
+- Sem seletor de ministério no MVP; o lugar dele é o subtítulo "Louvor PIBSC", abaixo do título de cada tela.
+- **PC e tablet também** (o pessoal ensaia em casa): a partir de 600px de largura, a barra de abas vira um **trilho de navegação na lateral esquerda**, as folhas viram janelas centralizadas e as telas de conta ficam num cartão. A partir de 840px, o conteúdo alarga até 56rem e as aprovações ficam lado a lado.
+
+### Telas já decididas
+
+- **Início:** saudação, cartão da próxima escala (horário e título meio a meio sobre o verde, função, estado e roteiro com o tom em vermelho, Confirmar e Pedir troca), pedidos de troca recebidos, lembrete de disponibilidade e, para o líder, o que está pendente.
+- **Ministério (só líder):** aprovações (funções para marcar, **Aprovar** à esquerda e **Recusar** em vermelho com X à direita; recusar pede confirmação), lista de membros com ⋮ e convite.
+- Aniversariantes saem do Ministério e vão para o menu ≡.
