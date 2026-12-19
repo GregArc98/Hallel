@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from hallel import relogio
-from hallel.contas.esquemas import CadastroEntrada
+from hallel.contas.esquemas import CadastroEntrada, FuncaoSaida, MinisterioDoUsuario
 from hallel.contas.modelos import Pessoa, Sessao, TentativaLogin
 from hallel.contas.seguranca import (
     hash_senha,
@@ -14,6 +14,7 @@ from hallel.contas.seguranca import (
     verificar_senha,
     verificar_senha_ficticia,
 )
+from hallel.ministerios.modelos import Membro, StatusMembro
 
 DURACAO_SESSAO = timedelta(days=180)
 JANELA_TENTATIVAS = timedelta(minutes=15)
@@ -73,6 +74,7 @@ def autenticar(db: Session, email: str, senha: str) -> Pessoa:
         )
     )
     if (falhas or 0) >= MAX_FALHAS:
+        _registrar_tentativa(db, email, False)
         raise MuitasTentativas
     pessoa = db.scalar(select(Pessoa).where(Pessoa.email == email))
     if pessoa is None:
@@ -113,3 +115,23 @@ def pessoa_da_sessao(db: Session, token: str) -> Pessoa | None:
         .join(Sessao, Sessao.pessoa_id == Pessoa.id)
         .where(Sessao.token_hash == hash_token(token), Sessao.expira_em > relogio.agora())
     )
+
+
+def ministerios_da_pessoa(db: Session, pessoa: Pessoa) -> list[MinisterioDoUsuario]:
+    vinculos = db.scalars(
+        select(Membro)
+        .where(Membro.pessoa_id == pessoa.id, Membro.status != StatusMembro.REMOVIDO)
+        .order_by(Membro.id)
+    ).all()
+    return [
+        MinisterioDoUsuario(
+            id=m.ministerio_id,
+            nome=m.ministerio.nome,
+            papel=m.papel,
+            status=m.status,
+            funcoes=[
+                FuncaoSaida.model_validate(f) for f in sorted(m.funcoes, key=lambda f: f.nome)
+            ],
+        )
+        for m in vinculos
+    ]

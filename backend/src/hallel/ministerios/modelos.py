@@ -67,4 +67,5 @@ class Membro(Base):
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     pessoa: Mapped[Pessoa] = relationship()
+    ministerio: Mapped[Ministerio] = relationship()
     funcoes: Mapped[list[Funcao]] = relationship(secondary="membro_funcoes")

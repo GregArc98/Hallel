@@ -1,7 +1,6 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hallel.config import get_settings
@@ -10,15 +9,12 @@ from hallel.contas.dependencias import COOKIE_SESSAO, pessoa_atual
 from hallel.contas.esquemas import (
     CadastroEntrada,
     EuSaida,
-    FuncaoSaida,
     LoginEntrada,
-    MinisterioDoUsuario,
     PessoaSaida,
 )
 from hallel.contas.modelos import Pessoa
 from hallel.contas.servico import DURACAO_SESSAO
 from hallel.db import get_db
-from hallel.ministerios.modelos import Membro, StatusMembro
 
 router = APIRouter(prefix="/api")
 
@@ -75,21 +71,7 @@ def sair(request: Request, db: Annotated[Session, Depends(get_db)]) -> Response:
 def eu(
     pessoa: Annotated[Pessoa, Depends(pessoa_atual)], db: Annotated[Session, Depends(get_db)]
 ) -> EuSaida:
-    vinculos = db.scalars(
-        select(Membro)
-        .where(Membro.pessoa_id == pessoa.id, Membro.status != StatusMembro.REMOVIDO)
-        .order_by(Membro.id)
-    ).all()
-    ministerios = [
-        MinisterioDoUsuario(
-            id=m.ministerio_id,
-            nome=m.ministerio.nome,
-            papel=m.papel,
-            status=m.status,
-            funcoes=[
-                FuncaoSaida.model_validate(f) for f in sorted(m.funcoes, key=lambda f: f.nome)
-            ],
-        )
-        for m in vinculos
-    ]
-    return EuSaida(pessoa=PessoaSaida.model_validate(pessoa), ministerios=ministerios)
+    return EuSaida(
+        pessoa=PessoaSaida.model_validate(pessoa),
+        ministerios=servico.ministerios_da_pessoa(db, pessoa),
+    )

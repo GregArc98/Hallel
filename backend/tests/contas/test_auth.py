@@ -1,6 +1,10 @@
 from datetime import timedelta
 
+from sqlalchemy import func, select
+
 from hallel import relogio
+from hallel.contas.modelos import Pessoa, Sessao, TentativaLogin
+from hallel.ministerios.modelos import Funcao, Membro, Ministerio, Papel, StatusMembro
 from tests.conftest import cadastro, login
 
 MSG_429 = "Muitas tentativas. Tente de novo em 15 minutos."
@@ -65,11 +69,75 @@ def test_bloqueio_apos_5_falhas_em_15_min(client, monkeypatch):
     assert login(client, "ana@x.com", "louvor123").status_code == 200
 
 
-def test_sair_invalida_sessao(client):
+def test_sair_invalida_sessao(client, db):
     cadastro(client)
+    token = client.cookies.get("hallel_sessao")
     assert client.get("/api/eu").status_code == 200
     assert client.post("/api/auth/sair").status_code == 204
     assert client.get("/api/eu").status_code == 401
+    assert db.scalar(select(func.count()).select_from(Sessao)) == 0
+    client.cookies.set("hallel_sessao", token)
+    assert client.get("/api/eu").status_code == 401
+
+
+def test_login_campos_longos_422(client):
+    assert login(client, "a" * 250 + "@x.com", "louvor123").status_code == 422
+    assert login(client, "ana@x.com", "s" * 129).status_code == 422
+
+
+def test_tentativa_bloqueada_tambem_e_registrada(client, db):
+    cadastro(client)
+    for _ in range(5):
+        login(client, "ana@x.com", "errada123")
+    assert login(client, "ana@x.com", "louvor123").status_code == 429
+    total = db.scalar(select(func.count()).select_from(TentativaLogin))
+    assert total == 6
+    assert (
+        db.scalar(
+            select(func.count()).select_from(TentativaLogin).where(TentativaLogin.sucesso.is_(True))
+        )
+        == 0
+    )
+
+
+def test_eu_com_ministerios(client, db):
+    cadastro(client)
+    pessoa = db.scalar(select(Pessoa))
+    m1, m2, m3 = (
+        Ministerio(nome=n, codigo_convite=c)
+        for n, c in [("Louvor", "AAAA1111"), ("Jovens", "BBBB2222"), ("Antigo", "CCCC3333")]
+    )
+    db.add_all([m1, m2, m3])
+    db.flush()
+    teclado = Funcao(ministerio_id=m1.id, nome="Teclado")
+    baixo = Funcao(ministerio_id=m1.id, nome="Baixo")
+    db.add_all([teclado, baixo])
+    db.flush()
+    pend = Membro(
+        pessoa_id=pessoa.id, ministerio_id=m2.id, papel=Papel.MEMBRO, status=StatusMembro.PENDENTE
+    )
+    ativo = Membro(
+        pessoa_id=pessoa.id, ministerio_id=m1.id, papel=Papel.LIDER, status=StatusMembro.ATIVO
+    )
+    rem = Membro(
+        pessoa_id=pessoa.id, ministerio_id=m3.id, papel=Papel.MEMBRO, status=StatusMembro.REMOVIDO
+    )
+    db.add_all([ativo, pend, rem])
+    db.flush()
+    ativo.funcoes.extend([teclado, baixo])
+    db.flush()
+    r = client.get("/api/eu")
+    assert r.status_code == 200
+    mins = {m["nome"]: m for m in r.json()["ministerios"]}
+    assert set(mins) == {"Louvor", "Jovens"}
+    assert mins["Louvor"] == {
+        "id": m1.id,
+        "nome": "Louvor",
+        "papel": "lider",
+        "status": "ativo",
+        "funcoes": [{"id": baixo.id, "nome": "Baixo"}, {"id": teclado.id, "nome": "Teclado"}],
+    }
+    assert mins["Jovens"]["status"] == "pendente" and mins["Jovens"]["funcoes"] == []
 
 
 def test_sessao_expirada_401(client, monkeypatch):

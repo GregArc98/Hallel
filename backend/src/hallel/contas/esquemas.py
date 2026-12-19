@@ -26,8 +26,8 @@ class CadastroEntrada(BaseModel):
 
 
 class LoginEntrada(BaseModel):
-    email: str
-    senha: str
+    email: Annotated[str, StringConstraints(max_length=254)]
+    senha: Annotated[str, StringConstraints(max_length=128)]
 
 
 class PessoaSaida(BaseModel):
