@@ -22,6 +22,10 @@ export function TelaConta({ titulo, comMarca = false, voltar, icone, children }:
         <header className="tela-conta__marca">
           <Marca tamanho={72} />
           <h1 className="so-leitor">{titulo}</h1>
+          <svg className="tela-conta__ondas" viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 70 C60 30 120 110 180 70 S300 30 360 70 V120 H0Z" />
+            <path d="M0 90 C70 60 130 120 200 90 S310 60 360 90 V120 H0Z" />
+          </svg>
         </header>
       ) : (
         <header className="tela-conta__barra">

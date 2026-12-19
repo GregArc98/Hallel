@@ -11,6 +11,7 @@ test("Com a marca, a tela mostra o logotipo e guarda o título só para o leitor
   const titulo = screen.getByRole("heading", { level: 1, name: "Entrar" });
   expect(titulo).toHaveClass("so-leitor");
   expect(screen.getByRole("main")).toHaveClass("tela-conta__painel");
+  expect(document.querySelector(".tela-conta__ondas")).toHaveAttribute("aria-hidden", "true");
 });
 
 test("Sem a marca, o título aparece na barra com a seta de voltar", () => {

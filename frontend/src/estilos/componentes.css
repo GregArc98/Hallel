@@ -233,7 +233,12 @@ main.tela-conta__painel {
 }
 .tela-conta__painel > * { width: 100%; max-width: 28rem; margin-left: auto; margin-right: auto; }
 .tela-conta__painel .tela-conta__rodape { margin-top: auto; }
-.tela-conta--painel .tela-conta__marca { padding: 12vh var(--espaco-4) 8vh; }
+.tela-conta--painel .tela-conta__marca {
+  position: relative; overflow: hidden; align-items: center; min-height: 38vh;
+  padding: var(--espaco-6) var(--espaco-4) calc(var(--espaco-6) + 40px);
+}
+.tela-conta__ondas { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: 110px; fill: #ffffff; opacity: 0.13; }
+.tela-conta--painel .marca { position: relative; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Telas largas (tablet e PC: o pessoal também ensaia em casa) ----------
@@ -267,7 +272,8 @@ main.tela-conta__painel {
     flex: none; width: calc(100% - 2 * var(--espaco-4)); max-width: 30rem; margin: 0 auto 8vh;
     padding: var(--espaco-6) var(--espaco-5); border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
   }
-  .tela-conta--painel .tela-conta__marca { padding: 10vh var(--espaco-4) 5vh; }
+  .tela-conta--painel .tela-conta__marca { min-height: 42vh; }
+  main.tela-conta__painel { margin-top: -64px; position: relative; }
 }
 
 @media (min-width: 840px) {
