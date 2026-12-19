@@ -201,10 +201,9 @@
 }
 .tela-conta .campo { --campo-raio: 20px; }
 .tela-conta__marca { display: flex; justify-content: center; padding: 14vh var(--espaco-4) 9vh; }
-.tela-conta__barra { display: flex; align-items: center; gap: var(--espaco-1); min-height: 64px; padding: var(--espaco-3) var(--espaco-4) 0 var(--espaco-1); }
-.tela-conta__voltar { color: var(--cor-texto); }
-.tela-conta__titulo { margin: 0; font: 500 1.625rem/2rem var(--fonte); color: #ffffff; }
-.tela-conta__barra:not(:has(.tela-conta__voltar)) { padding-left: var(--espaco-4); }
+.tela-conta__barra { position: relative; display: flex; align-items: center; justify-content: center; min-height: 64px; padding: var(--espaco-4) 56px 0; }
+.tela-conta__voltar { position: absolute; left: var(--espaco-1); top: 10px; color: var(--cor-texto); }
+.tela-conta__titulo { margin: 0; text-align: center; font: 500 1.75rem/2.25rem var(--fonte); color: #ffffff; }
 main.tela-conta__conteudo {
   flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 30rem;
   margin: 0 auto; padding: var(--espaco-5) var(--espaco-4) var(--espaco-5);
@@ -216,10 +215,14 @@ main.tela-conta__conteudo {
 .tela-conta__rodape { margin-top: auto; padding-top: var(--espaco-6); text-align: center; color: var(--cor-texto-suave); }
 .tela-conta__rodape .botao--texto { padding: 0 var(--espaco-2); font-weight: 700; }
 .tela-conta--verde .botao--texto { color: #ffffff; }
+/* Nas telas verdes: o rodapé vem logo depois do formulário e o calendário do campo de data fica claro. */
+.tela-conta--verde .tela-conta__rodape { margin-top: var(--espaco-5); padding-top: 0; }
+.tela-conta--verde .campo__entrada { color-scheme: dark; }
+.tela-conta--verde main.tela-conta__conteudo { padding-top: var(--espaco-6); }
 .tela-conta > main > .botao, .tela-conta__cartao > .botao { margin-top: var(--espaco-2); }
 .tela-conta__cartao {
   --cor-fundo: #0b5239;
-  margin: auto 0; padding: var(--espaco-5) var(--espaco-5) var(--espaco-5);
+  margin: var(--espaco-5) 0 0; padding: var(--espaco-5) var(--espaco-5) var(--espaco-5);
   border-radius: var(--raio-xg); background: var(--cor-fundo);
   display: flex; flex-direction: column; align-items: stretch;
 }
@@ -277,7 +280,7 @@ main.tela-conta__painel {
 
   .tela-conta__marca { padding: 12vh var(--espaco-4) 6vh; }
   .tela-conta__barra { max-width: 30rem; width: 100%; margin: 4vh auto 0; padding-left: 0; }
-  .tela-conta__barra .tela-conta__voltar { margin-left: -12px; }
+  .tela-conta__barra .tela-conta__voltar { left: -12px; }
   main.tela-conta__painel {
     flex: none; width: calc(100% - 2 * var(--espaco-4)); max-width: 30rem; margin: 0 auto 8vh;
     padding: var(--espaco-6) var(--espaco-5); border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
