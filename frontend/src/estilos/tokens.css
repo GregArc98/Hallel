@@ -1,0 +1,59 @@
+/* Tokens do Hallel. Escolhas: azul-índigo calmo, fundo quente, texto quase preto.
+   Contrastes (AA, medidos): texto/fundo >= 14:1; primária/branco-quente ~7:1;
+   erro/fundo >= 6:1. Fonte do sistema (sem download, carrega rápido, familiar). */
+:root {
+  color-scheme: light dark;
+
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-base: 18px;
+  --fonte-pequena: 1rem;
+  --fonte-titulo: 1.5rem;
+  --fonte-titulo-grande: 2rem;
+  --altura-linha: 1.55;
+
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-5: 1.5rem;
+  --espaco-6: 2rem;
+  --espaco-7: 3rem;
+
+  --alvo-minimo: 3rem; /* 3rem x 18px = 54px, acima dos 48px exigidos */
+  --raio: 0.625rem;
+  --largura-conteudo: 36rem;
+
+  --cor-fundo: #faf8f4;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1f2430;
+  --cor-texto-suave: #4a5163;
+  --cor-borda: #8a90a3;
+  --cor-primaria: #3f4fa3;
+  --cor-sobre-primaria: #ffffff;
+  --cor-primaria-forte: #323f86;
+  --cor-foco: #1b6ef3;
+  --cor-erro: #b3261e;
+  --cor-erro-fundo: #fdeceb;
+  --cor-sucesso: #1d6b3a;
+  --cor-sucesso-fundo: #e8f5ec;
+  --cor-info-fundo: #eceefa;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-fundo: #14171f;
+    --cor-superficie: #1d212c;
+    --cor-texto: #eceef4;
+    --cor-texto-suave: #b4bacb;
+    --cor-borda: #7b8296;
+    --cor-primaria: #aeb8f5;
+    --cor-sobre-primaria: #14171f;
+    --cor-primaria-forte: #c6cdf8;
+    --cor-foco: #8fb8ff;
+    --cor-erro: #ffb4ab;
+    --cor-erro-fundo: #3a1d1b;
+    --cor-sucesso: #8fd9a8;
+    --cor-sucesso-fundo: #172a1f;
+    --cor-info-fundo: #232845;
+  }
+}
