@@ -181,26 +181,53 @@
 .folha__acoes--cheias .botao { flex: 1; }
 .folha .aviso { margin: var(--espaco-3) 0 0; }
 
-/* ---------- Telas de conta: verde-escuro do logo da PIBSC, título branco no centro ---------- */
+/* ---------- Telas de conta: tudo no verde-escuro do logo da PIBSC ----------
+   Os tokens são trocados aqui dentro, então campos, botões e avisos se ajustam sozinhos ao fundo verde. */
 .tela-conta {
+  --cor-fundo: #04422c;
+  --cor-texto: #ffffff;
+  --cor-texto-suave: #c4dccd;
+  --cor-contorno: #86ad98;
+  --cor-primaria: #ffffff;
+  --cor-sobre-primaria: #04422c;
+  --cor-erro: #ffb4ab;
+  --cor-recipiente-erro: #93000a;
+  --cor-sobre-recipiente-erro: #ffdad6;
+  --cor-sucesso: #d4f7e3;
+  --cor-sucesso-fundo: #0e5c40;
+  --campo-raio: 20px;
   min-height: 100vh; display: flex; flex-direction: column;
-  background: #04422c; color: #ffffff;
-}
-.tela-conta__topo { padding: calc(var(--espaco-6) + var(--espaco-4)) var(--espaco-4) var(--espaco-6); text-align: center; }
-.tela-conta__marca { margin: 0 0 var(--espaco-3); font: 700 1.75rem/2rem var(--fonte); letter-spacing: 0.02em; color: #9dfbcb; }
-.tela-conta__titulo { margin: 0; font: 400 2rem/2.5rem var(--fonte); color: #ffffff; }
-main.tela-conta__cartao {
-  flex: 1; width: 100%; max-width: none; margin: 0;
-  padding: var(--espaco-5) var(--espaco-4) var(--espaco-6);
   background: var(--cor-fundo); color: var(--cor-texto);
-  border-radius: var(--raio-xg) var(--raio-xg) 0 0;
 }
-.tela-conta__cartao > form, .tela-conta__cartao > p, .tela-conta__cartao > .aviso,
-.tela-conta__cartao > .botao, .tela-conta__cartao > .tela-conta__links { max-width: 28rem; margin-left: auto; margin-right: auto; }
-.tela-conta__cartao > p { text-align: center; }
-.tela-conta__cartao form .botao--bloco { margin-top: var(--espaco-2); }
+.tela-conta .campo { --campo-raio: 20px; }
+.tela-conta__marca { display: flex; justify-content: center; padding: 14vh var(--espaco-4) 9vh; }
+.tela-conta__barra { display: flex; align-items: center; gap: var(--espaco-1); min-height: 64px; padding: var(--espaco-3) var(--espaco-4) 0 var(--espaco-1); }
+.tela-conta__voltar { color: var(--cor-texto); }
+.tela-conta__titulo { margin: 0; font: 500 1.625rem/2rem var(--fonte); color: #ffffff; }
+.tela-conta__barra:not(:has(.tela-conta__voltar)) { padding-left: var(--espaco-4); }
+main.tela-conta__conteudo {
+  flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 30rem;
+  margin: 0 auto; padding: var(--espaco-5) var(--espaco-4) var(--espaco-5);
+}
+.tela-conta__conteudo > p, .tela-conta__cartao > p { color: var(--cor-texto-suave); text-align: center; }
+.tela-conta form .botao--bloco { margin-top: var(--espaco-3); min-height: 56px; font-size: 1.0625rem; }
+.tela-conta__direita { display: flex; justify-content: flex-end; margin: calc(-1 * var(--espaco-2)) 0 var(--espaco-2); }
 .tela-conta__links { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1); margin-top: var(--espaco-4); }
-.tela-conta__cartao > .botao { margin-top: var(--espaco-2); }
+.tela-conta__rodape { margin-top: auto; padding-top: var(--espaco-6); text-align: center; color: var(--cor-texto-suave); }
+.tela-conta__rodape .botao--texto { padding: 0 var(--espaco-2); font-weight: 700; }
+.tela-conta .botao--texto { color: #ffffff; }
+.tela-conta > main > .botao, .tela-conta__cartao > .botao { margin-top: var(--espaco-2); }
+.tela-conta__cartao {
+  --cor-fundo: #0b5239;
+  margin: auto 0; padding: var(--espaco-5) var(--espaco-5) var(--espaco-5);
+  border-radius: var(--raio-xg); background: var(--cor-fundo);
+  display: flex; flex-direction: column; align-items: stretch;
+}
+.tela-conta__selo {
+  align-self: center; display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: var(--espaco-4);
+  border-radius: 50%; background: rgb(255 255 255 / 0.12); color: #ffffff;
+}
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Telas largas (tablet e PC: o pessoal também ensaia em casa) ----------
    Classes de janela do M3: compacta < 600px, média 600–839px, expandida ≥ 840px. */
@@ -226,12 +253,9 @@ main.tela-conta__cartao {
   }
   .folha__alca { display: none; }
 
-  .tela-conta { align-items: center; justify-content: center; padding: var(--espaco-6) var(--espaco-4); }
-  .tela-conta__topo { padding: 0 0 var(--espaco-5); }
-  main.tela-conta__cartao {
-    flex: none; max-width: 30rem; padding: var(--espaco-6) var(--espaco-5);
-    border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
-  }
+  .tela-conta__marca { padding: 12vh var(--espaco-4) 6vh; }
+  .tela-conta__barra { max-width: 30rem; width: 100%; margin: 4vh auto 0; padding-left: 0; }
+  .tela-conta__barra .tela-conta__voltar { margin-left: -12px; }
 }
 
 @media (min-width: 840px) {

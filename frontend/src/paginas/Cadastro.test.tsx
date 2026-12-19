@@ -7,7 +7,7 @@ import { json, montar, simularApi } from "./apoio-teste";
 afterEach(() => vi.unstubAllGlobals());
 
 async function preencher(senha = "segredo123", repetida = senha) {
-  await userEvent.type(await screen.findByLabelText("Nome"), "Ana Souza");
+  await userEvent.type(await screen.findByLabelText("Nome e sobrenome"), "Ana Souza");
   await userEvent.type(screen.getByLabelText("E-mail"), "ana@x.com");
   await userEvent.type(screen.getByLabelText("Senha"), senha);
   await userEvent.type(screen.getByLabelText("Repetir a senha"), repetida);
@@ -55,7 +55,7 @@ test("Cadastro alterna a visibilidade da senha e usa autocomplete", async () => 
   const senha = await screen.findByLabelText("Senha");
   expect(senha).toHaveAttribute("type", "password");
   expect(senha).toHaveAttribute("autocomplete", "new-password");
-  expect(screen.getByLabelText("Nome")).toHaveAttribute("autocomplete", "name");
+  expect(screen.getByLabelText("Nome e sobrenome")).toHaveAttribute("autocomplete", "name");
   expect(screen.getByLabelText("E-mail")).toHaveAttribute("autocomplete", "email");
   const botao = screen.getByRole("button", { name: "Mostrar senha" });
   expect(botao).toHaveAttribute("aria-pressed", "false");

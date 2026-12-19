@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiErro } from "../api/cliente";
 import { Aviso } from "../componentes/Aviso";
 import { Botao } from "../componentes/Botao";
+import { BotaoMostrarSenha } from "../componentes/BotaoMostrarSenha";
 import { Campo } from "../componentes/Campo";
 import { TelaConta } from "../componentes/TelaConta";
 import { useSessao } from "../sessao/SessaoContexto";
@@ -25,6 +26,7 @@ export function Entrar() {
   const [params] = useSearchParams();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [mostrar, setMostrar] = useState(false);
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
 
@@ -44,19 +46,22 @@ export function Entrar() {
   }
 
   return (
-    <TelaConta titulo="Entrar">
+    <TelaConta titulo="Entrar" comMarca>
       <form onSubmit={enviar}>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
-        <Campo rotulo="E-mail" type="email" autoComplete="email" required value={email}
+        <Campo rotulo="E-mail" icone="mail" type="email" autoComplete="email" required value={email}
           onChange={(e) => setEmail(e.target.value)} />
-        <Campo rotulo="Senha" type="password" autoComplete="current-password" required value={senha}
-          onChange={(e) => setSenha(e.target.value)} />
+        <Campo rotulo="Senha" icone="lock" type={mostrar ? "text" : "password"} autoComplete="current-password" required
+          value={senha} onChange={(e) => setSenha(e.target.value)}
+          acao={<BotaoMostrarSenha mostrando={mostrar} aoAlternar={() => setMostrar(!mostrar)} />} />
+        <div className="tela-conta__direita">
+          <Link className="botao botao--texto" to="/esqueci-senha">Esqueci minha senha</Link>
+        </div>
         <Botao type="submit" bloco disabled={enviando}>Entrar</Botao>
       </form>
-      <div className="tela-conta__links">
-        <Link className="botao botao--texto" to="/esqueci-senha">Esqueci minha senha</Link>
-        <Link className="botao botao--texto" to={linkCriarConta(params.get("voltar"))}>Criar conta</Link>
-      </div>
+      <p className="tela-conta__rodape">
+        Não tem conta? <Link className="botao botao--texto" to={linkCriarConta(params.get("voltar"))}>Criar conta</Link>
+      </p>
     </TelaConta>
   );
 }

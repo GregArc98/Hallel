@@ -27,9 +27,9 @@ export function Convite() {
   if (!eu) return <Navigate to={`/cadastro?convite=${encodeURIComponent(codigo)}`} replace />;
   if (erro) {
     return (
-      <TelaConta titulo="Convite">
+      <TelaConta titulo="Convite" icone="groups">
         <Aviso tipo="erro">{erro}</Aviso>
-        <div className="tela-conta__links"><Link className="botao botao--texto" to="/ministerio/entrar">Digitar o código</Link></div>
+        <Link className="botao botao--texto" to="/ministerio/entrar">Digitar o código</Link>
       </TelaConta>
     );
   }

@@ -31,10 +31,10 @@ export function EntrarMinisterio() {
   }
 
   return (
-    <TelaConta titulo="Entrar no ministério">
+    <TelaConta titulo="Entrar no ministério" icone="groups">
       <form onSubmit={enviar}>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
-        <Campo rotulo="Código de convite" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+        <Campo rotulo="Código de convite" icone="key" autoCapitalize="none" autoCorrect="off" spellCheck={false}
           required value={codigo} onChange={(e) => setCodigo(e.target.value)}
           ajuda="Peça o código ao líder do ministério." />
         <Botao type="submit" bloco disabled={enviando}>Entrar no ministério</Botao>

@@ -22,6 +22,8 @@ export function Cadastro() {
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
 
+  const linkEntrar = convite ? `/entrar?voltar=${encodeURIComponent(`/convite/${encodeURIComponent(convite)}`)}` : "/entrar";
+
   async function enviar(e: FormEvent) {
     e.preventDefault();
     if (enviando) return;
@@ -46,23 +48,25 @@ export function Cadastro() {
   }
 
   return (
-    <TelaConta titulo="Criar conta">
+    <TelaConta titulo="Criar conta" voltar={linkEntrar}>
       <form onSubmit={enviar}>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
-        <Campo rotulo="Nome" autoComplete="name" required value={nome} onChange={(e) => setNome(e.target.value)} />
-        <Campo rotulo="E-mail" type="email" autoComplete="email" required value={email}
+        <Campo rotulo="Nome e sobrenome" icone="person" autoComplete="name" required value={nome}
+          onChange={(e) => setNome(e.target.value)} />
+        <Campo rotulo="E-mail" icone="mail" type="email" autoComplete="email" required value={email}
           onChange={(e) => setEmail(e.target.value)} />
-        <Campo rotulo="Senha" type={mostrar ? "text" : "password"} autoComplete="new-password" required
+        <Campo rotulo="Data de nascimento" icone="cake" type="date" required value={nascimento}
+          onChange={(e) => setNascimento(e.target.value)} />
+        <Campo rotulo="Senha" icone="lock" type={mostrar ? "text" : "password"} autoComplete="new-password" required
           ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)}
           acao={<BotaoMostrarSenha mostrando={mostrar} aoAlternar={() => setMostrar(!mostrar)} />} />
-        <Campo rotulo="Repetir a senha" type={mostrar ? "text" : "password"} autoComplete="new-password" required
+        <Campo rotulo="Repetir a senha" icone="lock" type={mostrar ? "text" : "password"} autoComplete="new-password" required
           value={repetida} onChange={(e) => setRepetida(e.target.value)} />
-        <Campo rotulo="Data de nascimento" type="date" required value={nascimento}
-          onChange={(e) => setNascimento(e.target.value)} />
         <Botao type="submit" bloco disabled={enviando}>Criar conta</Botao>
       </form>
-      <div className="tela-conta__links"><Link className="botao botao--texto" to={convite ? `/entrar?voltar=${encodeURIComponent(`/convite/${encodeURIComponent(convite)}`)}` : "/entrar"}>
-          Já tenho conta</Link></div>
+      <p className="tela-conta__rodape">
+        <Link className="botao botao--texto" to={linkEntrar}>Já tenho conta</Link>
+      </p>
     </TelaConta>
   );
 }

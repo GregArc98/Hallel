@@ -20,16 +20,16 @@ export function RedefinirSenha() {
 
   if (!token) {
     return (
-      <TelaConta titulo="Nova senha">
+      <TelaConta titulo="Nova senha" voltar="/entrar" icone="lock_reset">
         <Aviso tipo="erro">Link inválido. Peça um novo link.</Aviso>
-        <div className="tela-conta__links"><Link className="botao botao--texto" to="/esqueci-senha">Pedir um novo link</Link></div>
+        <Link className="botao botao--texto" to="/esqueci-senha">Pedir um novo link</Link>
       </TelaConta>
     );
   }
 
   if (pronto) {
     return (
-      <TelaConta titulo="Nova senha">
+      <TelaConta titulo="Nova senha" icone="lock_reset">
         <Aviso tipo="sucesso">Senha alterada. Entre com a nova senha.</Aviso>
         <Botao bloco onClick={() => navegar("/entrar")}>Entrar</Botao>
       </TelaConta>
@@ -61,13 +61,13 @@ export function RedefinirSenha() {
 
   const tipo = mostrar ? "text" : "password";
   return (
-    <TelaConta titulo="Nova senha">
+    <TelaConta titulo="Nova senha" icone="lock_reset">
       <form onSubmit={enviar}>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
-        <Campo rotulo="Nova senha" type={tipo} autoComplete="new-password" required
+        <Campo rotulo="Nova senha" icone="lock" type={tipo} autoComplete="new-password" required
           ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)}
           acao={<BotaoMostrarSenha mostrando={mostrar} aoAlternar={() => setMostrar(!mostrar)} />} />
-        <Campo rotulo="Repetir a senha" type={tipo} autoComplete="new-password" required value={repetida}
+        <Campo rotulo="Repetir a senha" icone="lock" type={tipo} autoComplete="new-password" required value={repetida}
           onChange={(e) => setRepetida(e.target.value)} />
         <Botao type="submit" bloco disabled={enviando}>Salvar nova senha</Botao>
       </form>

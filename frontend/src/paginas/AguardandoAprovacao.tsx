@@ -21,7 +21,7 @@ export function AguardandoAprovacao() {
   }
 
   return (
-    <TelaConta titulo="Aguardando aprovação">
+    <TelaConta titulo="Aguardando aprovação" icone="hourglass_top">
       <p>Pedido enviado. Assim que o líder aprovar, você terá acesso ao ministério.</p>
       <Botao bloco disabled={atualizando} onClick={atualizar}>Atualizar</Botao>
       <BotaoSair />

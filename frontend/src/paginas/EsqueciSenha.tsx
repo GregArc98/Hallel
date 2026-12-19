@@ -28,20 +28,25 @@ export function EsqueciSenha() {
   }
 
   return (
-    <TelaConta titulo="Esqueci minha senha">
+    <TelaConta titulo="Recuperar senha" voltar="/entrar" icone="lock_reset">
       {enviado ? (
-        <Aviso tipo="sucesso">
-          Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira também a caixa de spam.
-        </Aviso>
+        <>
+          <Aviso tipo="sucesso">
+            Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira também a caixa de spam.
+          </Aviso>
+          <Link className="botao botao--texto" to="/entrar">Voltar para entrar</Link>
+        </>
       ) : (
-        <form onSubmit={enviar}>
-          {erro && <Aviso tipo="erro">{erro}</Aviso>}
-          <Campo rotulo="E-mail" type="email" autoComplete="email" required value={email}
-            onChange={(e) => setEmail(e.target.value)} />
-          <Botao type="submit" bloco disabled={enviando}>Enviar link</Botao>
-        </form>
+        <>
+          <p>Vamos mandar para o seu e-mail um link para você criar uma senha nova.</p>
+          <form onSubmit={enviar}>
+            {erro && <Aviso tipo="erro">{erro}</Aviso>}
+            <Campo rotulo="E-mail" icone="mail" type="email" autoComplete="email" required value={email}
+              onChange={(e) => setEmail(e.target.value)} />
+            <Botao type="submit" bloco disabled={enviando}>Enviar link</Botao>
+          </form>
+        </>
       )}
-      <div className="tela-conta__links"><Link className="botao botao--texto" to="/entrar">Voltar para entrar</Link></div>
     </TelaConta>
   );
 }
