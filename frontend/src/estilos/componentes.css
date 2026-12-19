@@ -240,3 +240,11 @@ main.tela-conta__cartao {
   .pendentes { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
   .cartao-convite { max-width: 36rem; }
 }
+
+/* ---------- Marca Hallel ---------- */
+.marca {
+  display: inline-flex; align-items: baseline; color: #ffffff; line-height: 1;
+  font-family: "Outfit", var(--fonte); font-weight: 700; letter-spacing: -0.04em;
+}
+.marca__barra { display: inline-block; width: 0.13em; margin: 0 0.035em; border-radius: 0.07em; background: currentColor; }
+.marca__barra--tom { background: #ff4545; }
