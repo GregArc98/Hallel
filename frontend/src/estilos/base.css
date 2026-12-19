@@ -31,19 +31,41 @@ a { color: var(--cor-primaria); text-underline-offset: 0.2em; font-weight: 500; 
 
 :focus-visible { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
 
-/* ---------- Campo contornado do M3 ---------- */
-.campo { display: block; margin-bottom: var(--espaco-4); }
-.campo__rotulo { display: block; font: var(--texto-rotulo); color: var(--cor-texto-suave); margin-bottom: var(--espaco-2); }
+/* ---------- Campo contornado do M3, com rótulo flutuante ---------- */
+.campo { display: block; margin-bottom: var(--espaco-4); --campo-fundo: var(--cor-fundo); --campo-raio: var(--raio-p); }
 .campo__caixa { position: relative; display: flex; align-items: center; }
 .campo__entrada {
   display: block; width: 100%; min-height: 56px;
   padding: var(--espaco-3) var(--espaco-4);
   font: var(--texto-corpo); color: var(--cor-texto); background: transparent;
-  border: 1px solid var(--cor-contorno); border-radius: var(--raio-p);
+  border: 1px solid var(--cor-contorno); border-radius: var(--campo-raio);
 }
 .campo__entrada:hover { border-color: var(--cor-texto); }
-.campo__entrada:focus { outline: none; border: 2px solid var(--cor-primaria); padding: calc(var(--espaco-3) - 1px) calc(var(--espaco-4) - 1px); }
-.campo__entrada[aria-invalid="true"] { border: 2px solid var(--cor-erro); }
+.campo__entrada:focus { outline: none; border-color: var(--cor-primaria); box-shadow: inset 0 0 0 1px var(--cor-primaria); }
+.campo__entrada[aria-invalid="true"] { border-color: var(--cor-erro); box-shadow: inset 0 0 0 1px var(--cor-erro); }
+.campo__rotulo {
+  position: absolute; left: calc(var(--espaco-4) - 4px); top: 50%; transform: translateY(-50%);
+  padding: 0 4px; max-width: calc(100% - 2 * var(--espaco-4)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: var(--texto-corpo); color: var(--cor-texto-suave); pointer-events: none;
+  background: transparent; transition: top 150ms var(--curva-entrada), font-size 150ms var(--curva-entrada), color 150ms;
+}
+/* Sobe para a borda quando tem foco, tem texto ou é campo de data. */
+.campo__caixa:has(.campo__entrada:focus) .campo__rotulo,
+.campo__caixa:has(.campo__entrada:not(:placeholder-shown)) .campo__rotulo,
+.campo__caixa:has(.campo__entrada[type="date"]) .campo__rotulo {
+  top: 0; font-size: 0.8125rem; line-height: 1rem; background: var(--campo-fundo);
+}
+.campo__caixa:has(.campo__entrada:focus) .campo__rotulo { color: var(--cor-primaria); }
+.campo__caixa--com-icone .campo__entrada { padding-left: 64px; }
+.campo__caixa--com-icone .campo__rotulo { left: 60px; }
+.campo__caixa--com-icone:has(.campo__entrada:focus) .campo__rotulo,
+.campo__caixa--com-icone:has(.campo__entrada:not(:placeholder-shown)) .campo__rotulo,
+.campo__caixa--com-icone:has(.campo__entrada[type="date"]) .campo__rotulo { left: calc(var(--espaco-4) - 4px); }
+.campo__icone {
+  position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 44px; height: 40px; border-radius: var(--raio-m);
+  background: color-mix(in srgb, var(--cor-texto) 10%, transparent); color: var(--cor-texto-suave); pointer-events: none;
+}
 .campo__caixa--com-acao .campo__entrada { padding-right: 56px; }
 .campo__acao { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
 .campo__ajuda { display: block; font: var(--texto-apoio); color: var(--cor-texto-suave); margin-top: var(--espaco-1); padding: 0 var(--espaco-4); }
