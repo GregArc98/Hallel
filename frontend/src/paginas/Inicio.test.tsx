@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Eu } from "../api/cliente";
 import { json, montar, simularApi } from "./apoio-teste";
@@ -28,4 +29,12 @@ test("Inicio do líder mostra Membros com o contador de pendentes", async () => 
   const link = await screen.findByRole("link", { name: /Membros/ });
   expect(link).toHaveAttribute("href", "/lider/membros");
   expect(await screen.findByText("2 pendentes")).toBeInTheDocument();
+});
+
+test("Sair encerra a sessão e vai para /entrar", async () => {
+  const chamadas = simularApi(() => json(204), comoMembro);
+  montar(<Inicio />, "/", "/");
+  await userEvent.click(await screen.findByRole("button", { name: "Sair" }));
+  expect(await screen.findByText("local:/entrar")).toBeInTheDocument();
+  expect(chamadas).toEqual([{ caminho: "/auth/sair", metodo: "POST", corpo: undefined }]);
 });

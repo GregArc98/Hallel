@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type Membro } from "../api/cliente";
+import { BotaoSair } from "../componentes/BotaoSair";
 import { useSessao } from "../sessao/SessaoContexto";
 
 export function Inicio() {
@@ -36,6 +37,7 @@ export function Inicio() {
           </Link>
         </p>
       )}
+      <BotaoSair />
     </main>
   );
 }

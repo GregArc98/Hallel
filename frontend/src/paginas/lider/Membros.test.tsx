@@ -18,6 +18,8 @@ const euLider: Eu = {
 let pendentes: Membro[];
 let ativos: Membro[];
 let codigo: string;
+let segurar: Promise<void> | null; // quando definido, escritas ficam pendentes até liberar
+let falharRemocao: boolean;
 
 function api(c: { caminho: string; metodo: string; corpo: unknown }) {
   const { caminho, metodo, corpo } = c;
@@ -38,6 +40,7 @@ function api(c: { caminho: string; metodo: string; corpo: unknown }) {
     return json(200, ativos[1]);
   }
   if (caminho === "/ministerios/7/membros/22" && metodo === "DELETE") {
+    if (falharRemocao) return json(409, { detail: "Não foi possível remover." });
     ativos = ativos.filter((m) => m.id !== 22);
     return json(204);
   }
@@ -53,6 +56,8 @@ function api(c: { caminho: string; metodo: string; corpo: unknown }) {
 
 beforeEach(() => {
   codigo = "ABCD-1234";
+  segurar = null;
+  falharRemocao = false;
   pendentes = [{ id: 21, pessoa: bruno, papel: "membro", status: "pendente", funcoes: [] }];
   ativos = [
     { id: 20, pessoa: lia, papel: "lider", status: "ativo", funcoes: [{ id: 1, nome: "Baixo" }] },
@@ -67,7 +72,10 @@ afterEach(() => {
 });
 
 function abrir(eu: Eu = euLider) {
-  const chamadas = simularApi(api, eu);
+  const chamadas = simularApi(async (c) => {
+    if (segurar && c.metodo !== "GET") await segurar;
+    return api(c);
+  }, eu);
   montar(<Membros />, "/lider/membros", "/lider/membros");
   return chamadas;
 }
@@ -195,4 +203,83 @@ test("Membro comum em /lider/membros é redirecionado para /", async () => {
   });
   expect(await screen.findByText("local:/")).toBeInTheDocument();
   expect(chamadas).toHaveLength(0);
+});
+
+test("Link copiado aparece dentro da linha de quem pediu", async () => {
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+  abrir();
+  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
+  await userEvent.click(item.getByRole("button", { name: /Gerar link de senha/ }));
+  await userEvent.click(await item.findByRole("button", { name: "Copiar" }));
+  expect(await item.findByText("Link copiado.")).toBeInTheDocument();
+  expect(within(screen.getByRole("listitem", { name: "Lia Líder" })).queryByText("Link copiado.")).not.toBeInTheDocument();
+});
+
+test("Link copiado do convite aparece dentro da seção Convite", async () => {
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+  abrir();
+  const conviteSecao = await secao("Convite");
+  await userEvent.click(await conviteSecao.findByRole("button", { name: "Compartilhar convite" }));
+  expect(await conviteSecao.findByText("Link copiado.")).toBeInTheDocument();
+});
+
+test("Erro de uma ação aparece dentro da linha do membro", async () => {
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  falharRemocao = true;
+  abrir();
+  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
+  await userEvent.click(item.getByRole("button", { name: /Remover/ }));
+  expect(await item.findByRole("alert")).toHaveTextContent("Não foi possível remover.");
+});
+
+test("Segundo clique durante o envio não repete Aprovar", async () => {
+  let liberar: () => void = () => {};
+  segurar = new Promise<void>((r) => { liberar = r; });
+  const chamadas = abrir();
+  const pendentesSecao = await secao("Pendentes");
+  await userEvent.click(await pendentesSecao.findByLabelText("Violão"));
+  const aprovar = pendentesSecao.getByRole("button", { name: /Aprovar/ });
+  await userEvent.click(aprovar);
+  await userEvent.click(aprovar);
+  expect(chamadas.filter((c) => c.metodo === "POST")).toHaveLength(1);
+  expect(aprovar).toBeDisabled();
+  liberar();
+  await secao("Ativos");
+});
+
+test("Segundo clique durante o envio não repete Remover nem Gerar novo código", async () => {
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  let liberar: () => void = () => {};
+  segurar = new Promise<void>((r) => { liberar = r; });
+  const chamadas = abrir();
+  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
+  const remover = item.getByRole("button", { name: /Remover/ });
+  await userEvent.click(remover);
+  await userEvent.click(remover);
+  const conviteSecao = await secao("Convite");
+  const novo = conviteSecao.getByRole("button", { name: "Gerar novo código" });
+  await userEvent.click(novo);
+  await userEvent.click(novo);
+  expect(chamadas.filter((c) => c.metodo === "DELETE")).toHaveLength(1);
+  expect(chamadas.filter((c) => c.caminho.endsWith("/codigo-convite"))).toHaveLength(1);
+  liberar();
+  await waitFor(() => expect(screen.queryByRole("listitem", { name: "Caio Dias" })).not.toBeInTheDocument());
+});
+
+test("Segundo clique durante o envio não repete Salvar nem Gerar link de senha", async () => {
+  let liberar: () => void = () => {};
+  segurar = new Promise<void>((r) => { liberar = r; });
+  const chamadas = abrir();
+  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
+  const link = item.getByRole("button", { name: /Gerar link de senha/ });
+  await userEvent.click(link);
+  await userEvent.click(link);
+  expect(chamadas.filter((c) => c.caminho.endsWith("/link-senha"))).toHaveLength(1);
+  await userEvent.click(item.getByRole("button", { name: /Editar funções/ }));
+  const salvar = item.getByRole("button", { name: /Salvar/ });
+  await userEvent.click(salvar);
+  await userEvent.click(salvar);
+  expect(chamadas.filter((c) => c.metodo === "PUT")).toHaveLength(1);
+  liberar();
+  await waitFor(() => expect(item.queryByRole("button", { name: /Salvar/ })).not.toBeInTheDocument());
 });

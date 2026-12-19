@@ -21,3 +21,11 @@ test("Aguardando mostra a mensagem e Atualizar recarrega a sessão", async () =>
   await userEvent.click(screen.getByRole("button", { name: "Atualizar" }));
   expect(await screen.findByText("local:/")).toBeInTheDocument();
 });
+
+test("Aguardando tem botão Sair que encerra a sessão e vai para /entrar", async () => {
+  const chamadas = simularApi(() => json(204), pendente);
+  montar(<AguardandoAprovacao />, "/ministerio/aguardando", "/ministerio/aguardando");
+  await userEvent.click(await screen.findByRole("button", { name: "Sair" }));
+  expect(await screen.findByText("local:/entrar")).toBeInTheDocument();
+  expect(chamadas).toEqual([{ caminho: "/auth/sair", metodo: "POST", corpo: undefined }]);
+});
