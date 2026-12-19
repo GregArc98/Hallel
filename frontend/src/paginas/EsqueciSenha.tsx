@@ -4,6 +4,7 @@ import { api, ApiErro } from "../api/cliente";
 import { Aviso } from "../componentes/Aviso";
 import { Botao } from "../componentes/Botao";
 import { Campo } from "../componentes/Campo";
+import { TelaConta } from "../componentes/TelaConta";
 
 export function EsqueciSenha() {
   const [email, setEmail] = useState("");
@@ -27,8 +28,7 @@ export function EsqueciSenha() {
   }
 
   return (
-    <main>
-      <h1>Esqueci minha senha</h1>
+    <TelaConta titulo="Esqueci minha senha">
       {enviado ? (
         <Aviso tipo="sucesso">
           Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira também a caixa de spam.
@@ -41,7 +41,7 @@ export function EsqueciSenha() {
           <Botao type="submit" bloco disabled={enviando}>Enviar link</Botao>
         </form>
       )}
-      <p><Link to="/entrar">Voltar para entrar</Link></p>
-    </main>
+      <div className="tela-conta__links"><Link className="botao botao--texto" to="/entrar">Voltar para entrar</Link></div>
+    </TelaConta>
   );
 }

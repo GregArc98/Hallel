@@ -4,6 +4,7 @@ import { api, ApiErro } from "../api/cliente";
 import { Aviso } from "../componentes/Aviso";
 import { Botao } from "../componentes/Botao";
 import { Campo } from "../componentes/Campo";
+import { TelaConta } from "../componentes/TelaConta";
 import { useSessao } from "../sessao/SessaoContexto";
 
 /** Só aceita caminho do próprio site: começa com "/" e não com "//" nem "/\". */
@@ -43,8 +44,7 @@ export function Entrar() {
   }
 
   return (
-    <main>
-      <h1>Entrar</h1>
+    <TelaConta titulo="Entrar">
       <form onSubmit={enviar}>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
         <Campo rotulo="E-mail" type="email" autoComplete="email" required value={email}
@@ -53,8 +53,10 @@ export function Entrar() {
           onChange={(e) => setSenha(e.target.value)} />
         <Botao type="submit" bloco disabled={enviando}>Entrar</Botao>
       </form>
-      <p><Link to="/esqueci-senha">Esqueci minha senha</Link></p>
-      <p><Link to={linkCriarConta(params.get("voltar"))}>Criar conta</Link></p>
-    </main>
+      <div className="tela-conta__links">
+        <Link className="botao botao--texto" to="/esqueci-senha">Esqueci minha senha</Link>
+        <Link className="botao botao--texto" to={linkCriarConta(params.get("voltar"))}>Criar conta</Link>
+      </div>
+    </TelaConta>
   );
 }

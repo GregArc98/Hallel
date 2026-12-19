@@ -180,3 +180,12 @@
 .cartao-convite .aviso { margin: var(--espaco-3) 0 0; }
 .folha__acoes--cheias .botao { flex: 1; }
 .folha .aviso { margin: var(--espaco-3) 0 0; }
+
+/* ---------- Telas de conta ---------- */
+.tela-conta { max-width: 28rem; padding-top: var(--espaco-6); }
+.tela-conta__marca { margin: 0 0 var(--espaco-5); font: var(--texto-titulo); font-weight: 700; letter-spacing: 0.01em; color: var(--cor-recipiente-primario); }
+.tela-conta__titulo { margin-bottom: var(--espaco-5); }
+.tela-conta form .botao--bloco { margin-top: var(--espaco-2); }
+.tela-conta__links { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1); margin-top: var(--espaco-4); }
+.tela-conta > .botao--texto { margin-top: var(--espaco-2); }
+@media (prefers-color-scheme: dark) { .tela-conta__marca { color: var(--cor-primaria); } }

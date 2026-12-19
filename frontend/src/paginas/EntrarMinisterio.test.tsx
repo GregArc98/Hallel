@@ -30,3 +30,11 @@ test("EntrarMinisterio mostra a mensagem da API para código inválido", async (
   await userEvent.click(screen.getByRole("button", { name: "Entrar no ministério" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Código de convite não encontrado.");
 });
+
+test("Entrar no ministério tem Sair", async () => {
+  const chamadas = simularApi(() => json(204), eu);
+  montar(<EntrarMinisterio />, "/ministerio/entrar", "/ministerio/entrar");
+  await userEvent.click(await screen.findByRole("button", { name: "Sair" }));
+  expect(await screen.findByText("local:/entrar")).toBeInTheDocument();
+  expect(chamadas).toEqual([{ caminho: "/auth/sair", metodo: "POST", corpo: undefined }]);
+});

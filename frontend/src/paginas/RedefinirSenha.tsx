@@ -3,7 +3,9 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiErro } from "../api/cliente";
 import { Aviso } from "../componentes/Aviso";
 import { Botao } from "../componentes/Botao";
+import { BotaoMostrarSenha } from "../componentes/BotaoMostrarSenha";
 import { Campo } from "../componentes/Campo";
+import { TelaConta } from "../componentes/TelaConta";
 
 export function RedefinirSenha() {
   const navegar = useNavigate();
@@ -18,21 +20,19 @@ export function RedefinirSenha() {
 
   if (!token) {
     return (
-      <main>
-        <h1>Nova senha</h1>
+      <TelaConta titulo="Nova senha">
         <Aviso tipo="erro">Link inválido. Peça um novo link.</Aviso>
-        <p><Link to="/esqueci-senha">Pedir um novo link</Link></p>
-      </main>
+        <div className="tela-conta__links"><Link className="botao botao--texto" to="/esqueci-senha">Pedir um novo link</Link></div>
+      </TelaConta>
     );
   }
 
   if (pronto) {
     return (
-      <main>
-        <h1>Nova senha</h1>
+      <TelaConta titulo="Nova senha">
         <Aviso tipo="sucesso">Senha alterada. Entre com a nova senha.</Aviso>
         <Botao bloco onClick={() => navegar("/entrar")}>Entrar</Botao>
-      </main>
+      </TelaConta>
     );
   }
 
@@ -61,19 +61,16 @@ export function RedefinirSenha() {
 
   const tipo = mostrar ? "text" : "password";
   return (
-    <main>
-      <h1>Nova senha</h1>
+    <TelaConta titulo="Nova senha">
       <form onSubmit={enviar}>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
         <Campo rotulo="Nova senha" type={tipo} autoComplete="new-password" required
-          ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)} />
+          ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)}
+          acao={<BotaoMostrarSenha mostrando={mostrar} aoAlternar={() => setMostrar(!mostrar)} />} />
         <Campo rotulo="Repetir a senha" type={tipo} autoComplete="new-password" required value={repetida}
           onChange={(e) => setRepetida(e.target.value)} />
-        <Botao variante="contorno" aria-pressed={mostrar} onClick={() => setMostrar(!mostrar)}>
-          Mostrar senha
-        </Botao>
         <Botao type="submit" bloco disabled={enviando}>Salvar nova senha</Botao>
       </form>
-    </main>
+    </TelaConta>
   );
 }

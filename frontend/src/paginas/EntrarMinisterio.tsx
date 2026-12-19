@@ -3,7 +3,9 @@ import { useNavigate } from "react-router-dom";
 import { api, ApiErro } from "../api/cliente";
 import { Aviso } from "../componentes/Aviso";
 import { Botao } from "../componentes/Botao";
+import { BotaoSair } from "../componentes/BotaoSair";
 import { Campo } from "../componentes/Campo";
+import { TelaConta } from "../componentes/TelaConta";
 import { useSessao } from "../sessao/SessaoContexto";
 
 export function EntrarMinisterio() {
@@ -29,8 +31,7 @@ export function EntrarMinisterio() {
   }
 
   return (
-    <main>
-      <h1>Entrar no ministério</h1>
+    <TelaConta titulo="Entrar no ministério">
       <form onSubmit={enviar}>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
         <Campo rotulo="Código de convite" autoCapitalize="none" autoCorrect="off" spellCheck={false}
@@ -38,6 +39,7 @@ export function EntrarMinisterio() {
           ajuda="Peça o código ao líder do ministério." />
         <Botao type="submit" bloco disabled={enviando}>Entrar no ministério</Botao>
       </form>
-    </main>
+      <BotaoSair />
+    </TelaConta>
   );
 }

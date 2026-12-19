@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
 import { RedefinirSenha } from "./RedefinirSenha";
@@ -71,4 +71,10 @@ test("Redefinir desabilita o botão durante o envio", async () => {
   montar(<RedefinirSenha />, "/redefinir-senha", "/redefinir-senha?token=abc");
   await preencher("segredo123", "segredo123");
   expect(screen.getByRole("button", { name: "Salvar nova senha" })).toBeDisabled();
+});
+
+test("Mostrar senha fica dentro do campo Nova senha, não solto entre os campos", async () => {
+  montar(<RedefinirSenha />, "/redefinir-senha", "/redefinir-senha?token=abc");
+  const campo = (await screen.findByLabelText("Nova senha")).closest(".campo")!;
+  expect(within(campo as HTMLElement).getByRole("button", { name: "Mostrar senha" })).toBeInTheDocument();
 });

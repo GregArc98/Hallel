@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Botao } from "../componentes/Botao";
 import { BotaoSair } from "../componentes/BotaoSair";
+import { TelaConta } from "../componentes/TelaConta";
 import { useSessao } from "../sessao/SessaoContexto";
 
 export function AguardandoAprovacao() {
@@ -20,11 +21,10 @@ export function AguardandoAprovacao() {
   }
 
   return (
-    <main>
-      <h1>Aguardando aprovação</h1>
+    <TelaConta titulo="Aguardando aprovação">
       <p>Pedido enviado. Assim que o líder aprovar, você terá acesso ao ministério.</p>
       <Botao bloco disabled={atualizando} onClick={atualizar}>Atualizar</Botao>
       <BotaoSair />
-    </main>
+    </TelaConta>
   );
 }

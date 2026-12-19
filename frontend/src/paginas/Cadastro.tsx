@@ -3,7 +3,9 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { api, ApiErro } from "../api/cliente";
 import { Aviso } from "../componentes/Aviso";
 import { Botao } from "../componentes/Botao";
+import { BotaoMostrarSenha } from "../componentes/BotaoMostrarSenha";
 import { Campo } from "../componentes/Campo";
+import { TelaConta } from "../componentes/TelaConta";
 import { useSessao } from "../sessao/SessaoContexto";
 
 export function Cadastro() {
@@ -39,24 +41,21 @@ export function Cadastro() {
   }
 
   return (
-    <main>
-      <h1>Criar conta</h1>
+    <TelaConta titulo="Criar conta">
       <form onSubmit={enviar}>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
         <Campo rotulo="Nome" autoComplete="name" required value={nome} onChange={(e) => setNome(e.target.value)} />
         <Campo rotulo="E-mail" type="email" autoComplete="email" required value={email}
           onChange={(e) => setEmail(e.target.value)} />
         <Campo rotulo="Senha" type={mostrar ? "text" : "password"} autoComplete="new-password" required
-          ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)} />
-        <Botao variante="contorno" aria-pressed={mostrar} onClick={() => setMostrar(!mostrar)}>
-          Mostrar senha
-        </Botao>
+          ajuda="Pelo menos 8 caracteres." value={senha} onChange={(e) => setSenha(e.target.value)}
+          acao={<BotaoMostrarSenha mostrando={mostrar} aoAlternar={() => setMostrar(!mostrar)} />} />
         <Campo rotulo="Data de nascimento" type="date" required value={nascimento}
           onChange={(e) => setNascimento(e.target.value)} />
         <Botao type="submit" bloco disabled={enviando}>Criar conta</Botao>
       </form>
-      <p><Link to={convite ? `/entrar?voltar=${encodeURIComponent(`/convite/${encodeURIComponent(convite)}`)}` : "/entrar"}>
-          Já tenho conta</Link></p>
-    </main>
+      <div className="tela-conta__links"><Link className="botao botao--texto" to={convite ? `/entrar?voltar=${encodeURIComponent(`/convite/${encodeURIComponent(convite)}`)}` : "/entrar"}>
+          Já tenho conta</Link></div>
+    </TelaConta>
   );
 }

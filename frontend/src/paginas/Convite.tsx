@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api, ApiErro } from "../api/cliente";
 import { Aviso } from "../componentes/Aviso";
+import { TelaConta } from "../componentes/TelaConta";
 import { useSessao } from "../sessao/SessaoContexto";
 
 /** Link de convite: sem conta vai criar uma; com conta pede a entrada no ministério. */
@@ -26,11 +27,10 @@ export function Convite() {
   if (!eu) return <Navigate to={`/cadastro?convite=${encodeURIComponent(codigo)}`} replace />;
   if (erro) {
     return (
-      <main>
-        <h1>Convite</h1>
+      <TelaConta titulo="Convite">
         <Aviso tipo="erro">{erro}</Aviso>
-        <p><Link to="/ministerio/entrar">Digitar o código</Link></p>
-      </main>
+        <div className="tela-conta__links"><Link className="botao botao--texto" to="/ministerio/entrar">Digitar o código</Link></div>
+      </TelaConta>
     );
   }
   return <p role="status">Entrando no ministério…</p>;
