@@ -10,6 +10,7 @@ test("Com a marca, a tela mostra o logotipo e guarda o título só para o leitor
   expect(screen.getByRole("img", { name: "Hallel" })).toBeInTheDocument();
   const titulo = screen.getByRole("heading", { level: 1, name: "Entrar" });
   expect(titulo).toHaveClass("so-leitor");
+  expect(screen.getByRole("main")).toHaveClass("tela-conta__painel");
 });
 
 test("Sem a marca, o título aparece na barra com a seta de voltar", () => {
@@ -17,6 +18,7 @@ test("Sem a marca, o título aparece na barra com a seta de voltar", () => {
   expect(screen.getByRole("heading", { level: 1, name: "Criar conta" })).not.toHaveClass("so-leitor");
   expect(screen.getByRole("link", { name: "Voltar" })).toHaveAttribute("href", "/entrar");
   expect(screen.queryByRole("img", { name: "Hallel" })).not.toBeInTheDocument();
+  expect(screen.getByRole("main")).not.toHaveClass("tela-conta__painel");
 });
 
 test("Com ícone, o conteúdo vem num cartão com o ícone em cima", () => {

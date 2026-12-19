@@ -183,7 +183,10 @@
 
 /* ---------- Telas de conta: tudo no verde-escuro do logo da PIBSC ----------
    Os tokens são trocados aqui dentro, então campos, botões e avisos se ajustam sozinhos ao fundo verde. */
-.tela-conta {
+.tela-conta { min-height: 100vh; display: flex; flex-direction: column; background: #04422c; color: #ffffff; }
+/* Nas telas todas em verde, os tokens viram os do fundo verde. No Entrar, só o topo é verde
+   e o formulário fica no painel claro, com os tokens normais do tema. */
+.tela-conta--verde {
   --cor-fundo: #04422c;
   --cor-texto: #ffffff;
   --cor-texto-suave: #c4dccd;
@@ -195,9 +198,6 @@
   --cor-sobre-recipiente-erro: #ffdad6;
   --cor-sucesso: #d4f7e3;
   --cor-sucesso-fundo: #0e5c40;
-  --campo-raio: 20px;
-  min-height: 100vh; display: flex; flex-direction: column;
-  background: var(--cor-fundo); color: var(--cor-texto);
 }
 .tela-conta .campo { --campo-raio: 20px; }
 .tela-conta__marca { display: flex; justify-content: center; padding: 14vh var(--espaco-4) 9vh; }
@@ -215,7 +215,7 @@ main.tela-conta__conteudo {
 .tela-conta__links { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1); margin-top: var(--espaco-4); }
 .tela-conta__rodape { margin-top: auto; padding-top: var(--espaco-6); text-align: center; color: var(--cor-texto-suave); }
 .tela-conta__rodape .botao--texto { padding: 0 var(--espaco-2); font-weight: 700; }
-.tela-conta .botao--texto { color: #ffffff; }
+.tela-conta--verde .botao--texto { color: #ffffff; }
 .tela-conta > main > .botao, .tela-conta__cartao > .botao { margin-top: var(--espaco-2); }
 .tela-conta__cartao {
   --cor-fundo: #0b5239;
@@ -227,6 +227,13 @@ main.tela-conta__conteudo {
   align-self: center; display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: var(--espaco-4);
   border-radius: 50%; background: rgb(255 255 255 / 0.12); color: #ffffff;
 }
+main.tela-conta__painel {
+  max-width: none; margin: 0; padding: var(--espaco-6) var(--espaco-4) var(--espaco-5);
+  background: var(--cor-fundo); color: var(--cor-texto); border-radius: var(--raio-xg) var(--raio-xg) 0 0;
+}
+.tela-conta__painel > * { width: 100%; max-width: 28rem; margin-left: auto; margin-right: auto; }
+.tela-conta__painel .tela-conta__rodape { margin-top: auto; }
+.tela-conta--painel .tela-conta__marca { padding: 12vh var(--espaco-4) 8vh; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Telas largas (tablet e PC: o pessoal também ensaia em casa) ----------
@@ -256,6 +263,11 @@ main.tela-conta__conteudo {
   .tela-conta__marca { padding: 12vh var(--espaco-4) 6vh; }
   .tela-conta__barra { max-width: 30rem; width: 100%; margin: 4vh auto 0; padding-left: 0; }
   .tela-conta__barra .tela-conta__voltar { margin-left: -12px; }
+  main.tela-conta__painel {
+    flex: none; width: calc(100% - 2 * var(--espaco-4)); max-width: 30rem; margin: 0 auto 8vh;
+    padding: var(--espaco-6) var(--espaco-5); border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
+  }
+  .tela-conta--painel .tela-conta__marca { padding: 10vh var(--espaco-4) 5vh; }
 }
 
 @media (min-width: 840px) {

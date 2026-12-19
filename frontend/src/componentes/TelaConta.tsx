@@ -17,7 +17,7 @@ type Props = {
 /** Moldura das telas de conta, no verde-escuro do logo da PIBSC. */
 export function TelaConta({ titulo, comMarca = false, voltar, icone, children }: Props) {
   return (
-    <div className="tela-conta">
+    <div className={comMarca ? "tela-conta tela-conta--painel" : "tela-conta tela-conta--verde"}>
       {comMarca ? (
         <header className="tela-conta__marca">
           <Marca tamanho={72} />
@@ -31,7 +31,7 @@ export function TelaConta({ titulo, comMarca = false, voltar, icone, children }:
           <h1 className="tela-conta__titulo">{titulo}</h1>
         </header>
       )}
-      <main className="tela-conta__conteudo">
+      <main className={comMarca ? "tela-conta__conteudo tela-conta__painel" : "tela-conta__conteudo"}>
         {icone ? (
           <div className="tela-conta__cartao">
             <span className="tela-conta__selo"><Icone nome={icone} tamanho={28} /></span>
