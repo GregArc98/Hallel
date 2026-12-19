@@ -11,3 +11,67 @@
 .funcoes input { width: 24px; height: 24px; }
 .acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-3); margin-top: var(--espaco-3); }
 .link-botao { display: inline-flex; align-items: center; min-height: var(--alvo-minimo); }
+
+/* ---------- Casca: barra superior, conteúdo, abas ---------- */
+.casca__conteudo { padding-top: var(--espaco-2); }
+.casca--com-abas .casca__conteudo { padding-bottom: calc(80px + var(--espaco-5) + env(safe-area-inset-bottom)); }
+.barra-superior {
+  max-width: var(--largura-conteudo); margin: 0 auto;
+  display: flex; align-items: center; gap: var(--espaco-1);
+  min-height: 64px; padding: var(--espaco-2) var(--espaco-4) 0 var(--espaco-1);
+}
+.barra-superior__menu { color: var(--cor-texto); flex: none; }
+.barra-superior__titulos { min-width: 0; }
+.barra-superior__titulo { font: var(--texto-tela); margin: 0; overflow-wrap: anywhere; }
+.barra-superior__ministerio {
+  margin: 0; font: var(--texto-pequeno); font-size: 0.8125rem; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--cor-texto-suave);
+}
+
+.abas {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: center;
+  min-height: 80px; padding: var(--espaco-3) 0 calc(var(--espaco-4) + env(safe-area-inset-bottom));
+  background: var(--cor-superficie-media);
+}
+.abas__item {
+  flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1);
+  color: var(--cor-texto-suave); text-decoration: none; font-weight: 500;
+}
+.abas__indicador { display: grid; place-items: center; width: 64px; height: 32px; border-radius: 16px; transition: background-color 200ms; }
+.abas__rotulo { font: var(--texto-pequeno); }
+.abas__item[aria-current="page"] { color: var(--cor-texto); }
+.abas__item[aria-current="page"] .abas__indicador { background: var(--cor-recipiente-secundario); color: var(--cor-sobre-recipiente-secundario); }
+.abas__item[aria-current="page"] .abas__rotulo { font-weight: 700; }
+
+/* ---------- Véu e menu lateral (gaveta modal do M3) ---------- */
+.veu { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / 0.4); animation: aparecer 200ms ease-out; }
+.gaveta {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 21;
+  width: min(320px, 85vw); display: flex; flex-direction: column;
+  padding: var(--espaco-5) var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-baixa); border-radius: 0 var(--raio-g) var(--raio-g) 0; box-shadow: var(--sombra-3);
+  animation: deslizar-esquerda 200ms var(--curva-entrada);
+}
+.gaveta__perfil {
+  display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-4);
+  border-radius: var(--raio-g); background: var(--cor-recipiente-primario); color: var(--cor-sobre-recipiente-primario);
+}
+.gaveta__foto {
+  flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: rgb(255 255 255 / 0.2); font: var(--texto-titulo);
+}
+.gaveta__perfil-texto { min-width: 0; display: flex; flex-direction: column; }
+.gaveta__nome { font: var(--texto-subtitulo); overflow-wrap: anywhere; }
+.gaveta__email { font: var(--texto-apoio); font-size: 0.875rem; color: var(--cor-sobre-recipiente-primario-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gaveta__fim { margin-top: auto; }
+.divisor { border: 0; height: 1px; background: var(--cor-contorno-suave); margin: var(--espaco-2) var(--espaco-4); }
+.item-menu {
+  display: flex; align-items: center; gap: var(--espaco-3); width: 100%; min-height: 56px;
+  padding: 0 var(--espaco-4); border: 0; border-radius: 28px; background: transparent;
+  font: var(--texto-rotulo); font-size: 1.0625rem; color: var(--cor-texto-suave); cursor: pointer; text-align: left;
+}
+.item-menu:hover { background: color-mix(in srgb, var(--cor-texto) 8%, transparent); }
+
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes deslizar-esquerda { from { transform: translateX(-100%); } }

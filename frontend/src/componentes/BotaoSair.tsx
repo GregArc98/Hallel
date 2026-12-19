@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSessao } from "../sessao/SessaoContexto";
 import { Botao } from "./Botao";
+import { Icone } from "./Icone";
 
-export function BotaoSair() {
+/** Sair da conta. Na gaveta aparece como item de menu; nas telas de conta, como botão de texto. */
+export function BotaoSair({ comoItemDeMenu = false }: { comoItemDeMenu?: boolean }) {
   const { sair } = useSessao();
   const navegar = useNavigate();
   const [saindo, setSaindo] = useState(false);
@@ -19,5 +21,12 @@ export function BotaoSair() {
     }
   }
 
-  return <Botao variante="contorno" bloco disabled={saindo} onClick={aoClicar}>Sair</Botao>;
+  if (comoItemDeMenu) {
+    return (
+      <button type="button" className="item-menu" disabled={saindo} onClick={aoClicar}>
+        <Icone nome="logout" />Sair
+      </button>
+    );
+  }
+  return <Botao variante="texto" bloco disabled={saindo} onClick={aoClicar}>Sair</Botao>;
 }
