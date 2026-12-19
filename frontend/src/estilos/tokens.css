@@ -4,7 +4,7 @@
 :root {
   color-scheme: light dark;
 
-  --fonte: "Roboto Flex Variable", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fonte: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --fonte-base: 18px;
 
   /* Escala de tipo do M3, um passo acima: tamanho / altura de linha / peso */
