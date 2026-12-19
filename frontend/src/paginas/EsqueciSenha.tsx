@@ -28,13 +28,12 @@ export function EsqueciSenha() {
   }
 
   return (
-    <TelaConta titulo="Recuperar senha" voltar="/entrar" icone="lock_reset">
+    <TelaConta titulo="Recuperar senha" icone="lock_reset">
       {enviado ? (
         <>
           <Aviso tipo="sucesso">
             Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha. Confira também a caixa de spam.
           </Aviso>
-          <Link className="botao botao--texto" to="/entrar">Voltar para entrar</Link>
         </>
       ) : (
         <>
@@ -47,6 +46,7 @@ export function EsqueciSenha() {
           </form>
         </>
       )}
+      <Link className="botao botao--texto" to="/entrar">Voltar para entrar</Link>
     </TelaConta>
   );
 }

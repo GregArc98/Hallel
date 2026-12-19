@@ -1,6 +1,5 @@
 // Ícones Material Symbols (arredondados, peso 400), do pacote @material-symbols/svg-400 (Apache-2.0).
 // Só os importados aqui entram no build.
-import arrowBack from "@material-symbols/svg-400/rounded/arrow_back.svg?raw";
 import cake from "@material-symbols/svg-400/rounded/cake.svg?raw";
 import hourglassTop from "@material-symbols/svg-400/rounded/hourglass_top.svg?raw";
 import lock from "@material-symbols/svg-400/rounded/lock.svg?raw";
@@ -26,7 +25,7 @@ import visibility from "@material-symbols/svg-400/rounded/visibility.svg?raw";
 import visibilityOff from "@material-symbols/svg-400/rounded/visibility_off.svg?raw";
 
 const SVGS = {
-  arrow_back: arrowBack, cake, hourglass_top: hourglassTop, lock, lock_reset: lockReset, mail, person,
+  cake, hourglass_top: hourglassTop, lock, lock_reset: lockReset, mail, person,
   check, close, content_copy: contentCopy, edit, event_upcoming: eventUpcoming, groups, home, key, logout, menu,
   more_vert: moreVert, person_add: personAdd, person_remove: personRemove, send, share, visibility,
   visibility_off: visibilityOff,

@@ -20,7 +20,7 @@ export function RedefinirSenha() {
 
   if (!token) {
     return (
-      <TelaConta titulo="Nova senha" voltar="/entrar" icone="lock_reset">
+      <TelaConta titulo="Nova senha" icone="lock_reset">
         <Aviso tipo="erro">Link inválido. Peça um novo link.</Aviso>
         <Link className="botao botao--texto" to="/esqueci-senha">Pedir um novo link</Link>
       </TelaConta>

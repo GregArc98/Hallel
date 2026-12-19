@@ -48,7 +48,7 @@ export function Cadastro() {
   }
 
   return (
-    <TelaConta titulo="Criar conta" voltar={linkEntrar}>
+    <TelaConta titulo="Criar conta">
       <form onSubmit={enviar}>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
         <Campo rotulo="Nome e sobrenome" icone="person" autoComplete="name" required value={nome}

@@ -201,8 +201,7 @@
 }
 .tela-conta .campo { --campo-raio: 20px; }
 .tela-conta__marca { display: flex; justify-content: center; padding: 14vh var(--espaco-4) 9vh; }
-.tela-conta__barra { position: relative; display: flex; align-items: center; justify-content: center; min-height: 64px; padding: var(--espaco-4) 56px 0; }
-.tela-conta__voltar { position: absolute; left: var(--espaco-1); top: 10px; color: var(--cor-texto); }
+.tela-conta__barra { position: relative; display: flex; align-items: center; justify-content: center; min-height: 64px; padding: var(--espaco-5) var(--espaco-4) 0; }
 .tela-conta__titulo { margin: 0; text-align: center; font: 500 1.75rem/2.25rem var(--fonte); color: #ffffff; }
 main.tela-conta__conteudo {
   flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 30rem;
@@ -280,7 +279,6 @@ main.tela-conta__painel {
 
   .tela-conta__marca { padding: 12vh var(--espaco-4) 6vh; }
   .tela-conta__barra { max-width: 30rem; width: 100%; margin: 4vh auto 0; padding-left: 0; }
-  .tela-conta__barra .tela-conta__voltar { left: -12px; }
   main.tela-conta__painel {
     flex: none; width: calc(100% - 2 * var(--espaco-4)); max-width: 30rem; margin: 0 auto 8vh;
     padding: var(--espaco-6) var(--espaco-5); border-radius: var(--raio-xg); box-shadow: var(--sombra-3);

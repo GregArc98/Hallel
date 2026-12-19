@@ -33,3 +33,9 @@ test("Esqueci senha desabilita o botão durante o envio", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Enviar link" }));
   expect(screen.getByRole("button", { name: "Enviar link" })).toBeDisabled();
 });
+
+test("Recuperar senha tem o caminho de volta para entrar", async () => {
+  simularApi(() => json(202));
+  montar(<EsqueciSenha />, "/esqueci-senha", "/esqueci-senha");
+  expect(await screen.findByRole("link", { name: "Voltar para entrar" })).toHaveAttribute("href", "/entrar");
+});
