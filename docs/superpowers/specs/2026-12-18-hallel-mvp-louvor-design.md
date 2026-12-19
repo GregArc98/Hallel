@@ -301,7 +301,7 @@ Decidido com o autor depois de ver as telas em celular. As maquetes ficam em `do
 - **Ícones:** Material Symbols (arredondados). Entram como SVG no código, só os usados.
 
 - **Marca:** "hallel" em minúsculas (fonte Outfit), em que os dois pares de "l" viram barras de volume, como um equalizador; a última barra tem o vermelho do tom. O ícone do app são as quatro barras sobre o verde-escuro. Proposta B de `docs/design/marca-hallel.html`, escolhida em 2026-12-19.
-- **Telas de conta** (entrar, criar conta, recuperar senha, nova senha, convite, entrar no ministério, aguardando aprovação): fundo inteiro no verde-escuro do logo (#04422c). Entrar mostra só a marca no topo verde com ondas (sem título "Entrar" nem "Louvor PIBSC") e o formulário num painel claro que sobe por cima delas. As outras telas são todas verdes, com a seta de voltar à esquerda e o título branco no centro; o painel claro fica só no Entrar. Campos com ícone à esquerda e rótulo que flutua para a borda. Criar conta pede a senha duas vezes.
+- **Telas de conta** (entrar, criar conta, recuperar senha, nova senha, convite, entrar no ministério, aguardando aprovação): fundo inteiro no verde-escuro do logo (#04422c). Entrar mostra só a marca no topo verde com ondas (sem título "Entrar" nem "Louvor PIBSC") e o formulário num painel claro que sobe por cima delas. As outras telas são todas verdes, com o título branco no centro e sem seta de voltar (o caminho de volta é um link no próprio formulário, como "Já tenho conta" ou "Voltar para entrar"); título e formulário ficam centralizados na altura. O painel claro fica só no Entrar. Campos com ícone à esquerda e rótulo que flutua para a borda. Criar conta pede a senha duas vezes.
 
 ### Navegação
 
@@ -311,7 +311,7 @@ Decidido com o autor depois de ver as telas em celular. As maquetes ficam em `do
 - **Botão +** só para o líder, para criar (culto especial, música).
 - **Folha que sobe de baixo** para escolhas curtas (editar funções, link de senha, pedir troca).
 - Sem seletor de ministério no MVP; o lugar dele é o subtítulo "Louvor PIBSC", abaixo do título de cada tela.
-- **PC e tablet também** (o pessoal ensaia em casa): a partir de 600px de largura, a barra de abas vira um **trilho de navegação na lateral esquerda**, as folhas viram janelas centralizadas e as telas de conta ficam num cartão. A partir de 840px, o conteúdo alarga até 56rem e as aprovações ficam lado a lado.
+- **PC e tablet também** (o pessoal ensaia em casa): a partir de 600px de largura, a barra de abas vira um **trilho de navegação na lateral esquerda**, as folhas viram janelas centralizadas, o painel do Entrar vira um cartão centralizado e as telas com ícone (recuperar senha, nova senha etc.) mostram o conteúdo num cartão. A partir de 840px, o conteúdo alarga até 56rem e as aprovações ficam lado a lado.
 
 ### Telas já decididas
 

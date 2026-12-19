@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import { Botao } from "./Botao";
+import { useDevolverFoco } from "./useDevolverFoco";
 import { useEscape } from "./useEscape";
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
 export function Dialogo({ titulo, texto, confirmar, aoConfirmar, aoCancelar, ocupado = false }: Props) {
   const id = useId();
   const cancelar = useRef<HTMLButtonElement>(null);
+  useDevolverFoco();
   useEffect(() => cancelar.current?.focus(), []);
   useEscape(true, aoCancelar);
 

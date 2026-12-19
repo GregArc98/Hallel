@@ -34,6 +34,8 @@ export function Membros() {
   const [folha, setFolha] = useState<FolhaAberta>(null);
   const [confirmacao, setConfirmacao] = useState<Confirmacao>(null);
   const [links, setLinks] = useState<Record<number, string>>({});
+  // Depois de recusar ou remover, a linha some; o foco vai para o título da seção (id guardado aqui).
+  const focarDepois = useRef<string | null>(null);
 
   const carregar = useCallback(async () => {
     if (id === undefined) return;
@@ -82,6 +84,12 @@ export function Membros() {
     void tentar("geral", carregar);
   }, [tentar, carregar]);
 
+  useEffect(() => {
+    if (!focarDepois.current) return;
+    document.getElementById(focarDepois.current)?.focus();
+    focarDepois.current = null;
+  });
+
   const mostrar = (chave: string) => avisos[chave] && <Aviso tipo={avisos[chave].tipo}>{avisos[chave].texto}</Aviso>;
   const ocupada = (trava: string) => ocupadas.includes(trava);
 
@@ -109,6 +117,7 @@ export function Membros() {
   const tirar = async (m: Membro) => {
     const rodou = await tentar(chaveDe(m), async () => {
       await api(`${base}/membros/${m.id}`, { metodo: "DELETE" });
+      focarDepois.current = m.status === "pendente" ? "cabecalho-pendentes" : "cabecalho-ativos";
       await carregar();
     }, `remover-${m.id}`);
     if (rodou) setConfirmacao(null);
@@ -169,7 +178,7 @@ export function Membros() {
       {mostrar("geral")}
 
       <section aria-labelledby="titulo-pendentes">
-        <h2><span id="titulo-pendentes">Esperando aprovação</span>{dados.pendentes.length > 0 && <span className="contagem">{dados.pendentes.length}</span>}</h2>
+        <h2 id="cabecalho-pendentes" tabIndex={-1}><span id="titulo-pendentes">Esperando aprovação</span>{dados.pendentes.length > 0 && <span className="contagem">{dados.pendentes.length}</span>}</h2>
         {dados.pendentes.length === 0 && <p className="texto-suave">Ninguém esperando aprovação.</p>}
         <ul className="pendentes">
           {dados.pendentes.map((m) => (
@@ -202,7 +211,7 @@ export function Membros() {
       </section>
 
       <section aria-labelledby="titulo-ativos">
-        <h2><span id="titulo-ativos">Membros</span><span className="contagem">{dados.ativos.length}</span></h2>
+        <h2 id="cabecalho-ativos" tabIndex={-1}><span id="titulo-ativos">Membros</span><span className="contagem">{dados.ativos.length}</span></h2>
         <ul className="lista">
           {dados.ativos.map((m) => (
             <li key={m.id} className="lista__item" aria-label={m.pessoa.nome}>

@@ -41,7 +41,7 @@ export function MenuAcoes({ rotulo, itens }: { rotulo: string; itens: ItemAcao[]
   const item = (i: ItemAcao) => (
     <button key={i.texto} type="button" role="menuitem" className={i.perigo ? "item-menu item-menu--perigo" : "item-menu"}
       onClick={() => {
-        fechar(false);
+        fechar(true); // o foco volta ao ⋮ antes, para a folha ou o diálogo saber a quem devolvê-lo
         i.aoEscolher();
       }}>
       <Icone nome={i.icone} />{i.texto}

@@ -330,3 +330,26 @@ test("Segundo clique durante o envio não repete Salvar nem Gerar link de senha"
   liberar();
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Funções de Caio Dias" })).not.toBeInTheDocument());
 });
+
+test("Cancelar a folha de funções devolve o foco ao ⋮ da pessoa", async () => {
+  abrir();
+  await acao("Caio Dias", "Editar funções");
+  await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
+  expect(screen.getByRole("button", { name: "Ações de Caio Dias" })).toHaveFocus();
+});
+
+test("Depois de remover alguém, o foco vai para o título Membros", async () => {
+  abrir();
+  await acao("Caio Dias", /Remover/);
+  await noDialogo("Remover");
+  await waitFor(() => expect(screen.queryByRole("listitem", { name: "Caio Dias" })).not.toBeInTheDocument());
+  await waitFor(() => expect(screen.getByRole("heading", { name: /^Membros/ })).toHaveFocus());
+});
+
+test("Depois de recusar alguém, o foco vai para o título Esperando aprovação", async () => {
+  abrir();
+  const sec = await secao("Esperando aprovação");
+  await userEvent.click(await sec.findByRole("button", { name: "Recusar Bruno Alves" }));
+  await noDialogo("Recusar");
+  await waitFor(() => expect(screen.getByRole("heading", { name: /^Esperando aprovação/ })).toHaveFocus());
+});

@@ -1,10 +1,12 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useDevolverFoco } from "./useDevolverFoco";
 import { useEscape } from "./useEscape";
 
 /** Folha que sobe de baixo, para escolhas curtas sem trocar de tela. */
 export function Folha({ titulo, aoFechar, children }: { titulo: string; aoFechar(): void; children: ReactNode }) {
   const id = useId();
   const caixa = useRef<HTMLDivElement>(null);
+  useDevolverFoco();
   useEffect(() => {
     caixa.current?.querySelector<HTMLElement>("button, a, input, [tabindex]")?.focus();
   }, []);

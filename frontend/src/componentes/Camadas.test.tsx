@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
@@ -76,4 +77,46 @@ test("Folha fecha com Escape e com toque no véu", async () => {
 test("Folha põe o foco no primeiro controle", () => {
   render(<Folha titulo="t" aoFechar={vi.fn()}><button>primeiro</button><button>segundo</button></Folha>);
   expect(screen.getByRole("button", { name: "primeiro" })).toHaveFocus();
+});
+
+function AbreFolha() {
+  const [aberta, setAberta] = useState(false);
+  return (<>
+    <button onClick={() => setAberta(true)}>abrir</button>
+    {aberta && <Folha titulo="f" aoFechar={() => setAberta(false)}><button>dentro</button></Folha>}
+  </>);
+}
+
+function AbreDialogo() {
+  const [aberto, setAberto] = useState(false);
+  return (<>
+    <button onClick={() => setAberto(true)}>abrir</button>
+    {aberto && <Dialogo titulo="d" texto="t" confirmar="Ok" aoConfirmar={() => setAberto(false)} aoCancelar={() => setAberto(false)} />}
+  </>);
+}
+
+test("Folha devolve o foco a quem a abriu ao fechar", async () => {
+  render(<AbreFolha />);
+  const abrir = screen.getByRole("button", { name: "abrir" });
+  await userEvent.click(abrir);
+  expect(screen.getByRole("button", { name: "dentro" })).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  expect(abrir).toHaveFocus();
+});
+
+test("Dialogo devolve o foco a quem o abriu ao cancelar", async () => {
+  render(<AbreDialogo />);
+  const abrir = screen.getByRole("button", { name: "abrir" });
+  await userEvent.click(abrir);
+  await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  expect(abrir).toHaveFocus();
+});
+
+test("Escolher um item do ⋮ põe o foco de volta no ⋮ antes da ação", async () => {
+  let focadoNaAcao: Element | null = null;
+  render(<MenuAcoes rotulo="Ações" itens={[{ texto: "Editar", icone: "edit", aoEscolher: () => { focadoNaAcao = document.activeElement; } }]} />);
+  const botao = screen.getByRole("button", { name: "Ações" });
+  await userEvent.click(botao);
+  await userEvent.click(screen.getByRole("menuitem", { name: "Editar" }));
+  expect(focadoNaAcao).toBe(botao);
 });
