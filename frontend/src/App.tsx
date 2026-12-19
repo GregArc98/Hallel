@@ -1,27 +1,14 @@
 import { Route, Routes } from "react-router-dom";
+import { AguardandoAprovacao } from "./paginas/AguardandoAprovacao";
 import { Cadastro } from "./paginas/Cadastro";
+import { Convite } from "./paginas/Convite";
 import { Entrar } from "./paginas/Entrar";
+import { EntrarMinisterio } from "./paginas/EntrarMinisterio";
 import { EsqueciSenha } from "./paginas/EsqueciSenha";
+import { Inicio } from "./paginas/Inicio";
+import { Membros } from "./paginas/lider/Membros";
 import { RedefinirSenha } from "./paginas/RedefinirSenha";
 import { RotaProtegida } from "./sessao/RotaProtegida";
-
-// Páginas provisórias: as Tarefas 9 e 10 substituem estes placeholders.
-function Inicio() {
-  return (
-    <main>
-      <h1>Início</h1>
-    </main>
-  );
-}
-
-// Provisório: a Tarefa 10 substitui por EntrarMinisterio.
-function Convite() {
-  return (
-    <main>
-      <h1>Convite</h1>
-    </main>
-  );
-}
 
 export default function App() {
   return (
@@ -31,7 +18,11 @@ export default function App() {
       <Route path="/cadastro" element={<Cadastro />} />
       <Route path="/esqueci-senha" element={<EsqueciSenha />} />
       <Route path="/redefinir-senha" element={<RedefinirSenha />} />
-      <Route path="/convite/:codigo" element={<RotaProtegida exigeMinisterio={false}><Convite /></RotaProtegida>} />
+      {/* Convite trata a falta de sessão sozinho: manda para /cadastro?convite=, não para /entrar. */}
+      <Route path="/convite/:codigo" element={<Convite />} />
+      <Route path="/ministerio/entrar" element={<RotaProtegida exigeMinisterio={false}><EntrarMinisterio /></RotaProtegida>} />
+      <Route path="/ministerio/aguardando" element={<RotaProtegida exigeMinisterio={false}><AguardandoAprovacao /></RotaProtegida>} />
+      <Route path="/lider/membros" element={<RotaProtegida><Membros /></RotaProtegida>} />
     </Routes>
   );
 }

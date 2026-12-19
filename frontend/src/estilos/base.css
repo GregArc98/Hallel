@@ -63,3 +63,26 @@ a:hover { color: var(--cor-primaria-forte); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.cartao {
+  border: 1px solid var(--cor-borda, #ccc);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.contador { font-weight: 700; }
+.lista { list-style: none; padding: 0; margin: 0; }
+.lista__item {
+  border: 1px solid var(--cor-borda, #ccc);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 0 0 1rem;
+}
+.lista__item h3 { margin: 0 0 .25rem; }
+.funcoes { border: 0; padding: 0; margin: .75rem 0; }
+.funcoes legend { font-weight: 700; }
+.funcoes label { display: flex; align-items: center; gap: .75rem; min-height: 48px; }
+.funcoes input { width: 24px; height: 24px; }
+.acoes { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+.link-botao { display: inline-flex; align-items: center; min-height: 48px; }
+.quebra { overflow-wrap: anywhere; }

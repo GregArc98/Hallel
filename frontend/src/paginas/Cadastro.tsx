@@ -55,7 +55,8 @@ export function Cadastro() {
           onChange={(e) => setNascimento(e.target.value)} />
         <Botao type="submit" bloco disabled={enviando}>Criar conta</Botao>
       </form>
-      <p><Link to="/entrar">Já tenho conta</Link></p>
+      <p><Link to={convite ? `/entrar?voltar=${encodeURIComponent(`/convite/${encodeURIComponent(convite)}`)}` : "/entrar"}>
+          Já tenho conta</Link></p>
     </main>
   );
 }

@@ -66,3 +66,9 @@ test("Entrar tem links e autocomplete corretos", async () => {
   expect(screen.getByLabelText("E-mail")).toHaveAttribute("autocomplete", "email");
   expect(screen.getByLabelText("Senha")).toHaveAttribute("autocomplete", "current-password");
 });
+
+test("Entrar vindo de um convite leva Criar conta para /cadastro?convite=", async () => {
+  simularApi(() => json(200));
+  montar(<Entrar />, "/entrar", `/entrar?voltar=${encodeURIComponent("/convite/ab3k-9xq2")}`);
+  expect(await screen.findByRole("link", { name: "Criar conta" })).toHaveAttribute("href", "/cadastro?convite=ab3k-9xq2");
+});

@@ -1,0 +1,198 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { Eu, Funcao, Membro } from "../../api/cliente";
+import { json, montar, simularApi } from "../apoio-teste";
+import { Membros } from "./Membros";
+
+const lia = { id: 1, nome: "Lia Líder", email: "lia@x.com", nascimento: "1980-02-02" };
+const bruno = { id: 2, nome: "Bruno Alves", email: "bruno@x.com", nascimento: "2000-03-09" };
+const caio = { id: 3, nome: "Caio Dias", email: "caio@x.com", nascimento: "1995-07-21" };
+const FUNCOES: Funcao[] = [{ id: 1, nome: "Baixo" }, { id: 2, nome: "Violão" }, { id: 3, nome: "Teclado" }];
+
+const euLider: Eu = {
+  pessoa: lia,
+  ministerios: [{ id: 7, nome: "Louvor", papel: "lider", status: "ativo", funcoes: [] }],
+};
+
+let pendentes: Membro[];
+let ativos: Membro[];
+let codigo: string;
+
+function api(c: { caminho: string; metodo: string; corpo: unknown }) {
+  const { caminho, metodo, corpo } = c;
+  if (caminho === "/ministerios/7") return json(200, { id: 7, nome: "Louvor", codigo_convite: codigo });
+  if (caminho === "/ministerios/7/funcoes") return json(200, FUNCOES);
+  if (caminho === "/ministerios/7/membros?status=pendente") return json(200, pendentes);
+  if (caminho === "/ministerios/7/membros?status=ativo") return json(200, ativos);
+  if (caminho === "/ministerios/7/membros/21/aprovar" && metodo === "POST") {
+    const ids = (corpo as { funcao_ids: number[] }).funcao_ids;
+    const aprovado: Membro = { ...pendentes[0], status: "ativo", funcoes: FUNCOES.filter((f) => ids.includes(f.id)) };
+    pendentes = [];
+    ativos = [...ativos, aprovado];
+    return json(200, aprovado);
+  }
+  if (caminho === "/ministerios/7/membros/22/funcoes" && metodo === "PUT") {
+    const ids = (corpo as { funcao_ids: number[] }).funcao_ids;
+    ativos = ativos.map((m) => (m.id === 22 ? { ...m, funcoes: FUNCOES.filter((f) => ids.includes(f.id)) } : m));
+    return json(200, ativos[1]);
+  }
+  if (caminho === "/ministerios/7/membros/22" && metodo === "DELETE") {
+    ativos = ativos.filter((m) => m.id !== 22);
+    return json(204);
+  }
+  if (caminho === "/ministerios/7/membros/22/link-senha" && metodo === "POST") {
+    return json(201, { url: "http://localhost/redefinir-senha?token=abc", expira_em: "2026-12-20T10:00:00Z" });
+  }
+  if (caminho === "/ministerios/7/codigo-convite" && metodo === "POST") {
+    codigo = "NOVO-1234";
+    return json(201, { codigo });
+  }
+  return json(500, { detail: "inesperado " + metodo + " " + caminho });
+}
+
+beforeEach(() => {
+  codigo = "ABCD-1234";
+  pendentes = [{ id: 21, pessoa: bruno, papel: "membro", status: "pendente", funcoes: [] }];
+  ativos = [
+    { id: 20, pessoa: lia, papel: "lider", status: "ativo", funcoes: [{ id: 1, nome: "Baixo" }] },
+    { id: 22, pessoa: caio, papel: "membro", status: "ativo", funcoes: [{ id: 2, nome: "Violão" }] },
+  ];
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  Reflect.deleteProperty(navigator, "clipboard");
+  Reflect.deleteProperty(navigator, "share");
+});
+
+function abrir(eu: Eu = euLider) {
+  const chamadas = simularApi(api, eu);
+  montar(<Membros />, "/lider/membros", "/lider/membros");
+  return chamadas;
+}
+
+const secao = async (nome: string) => within(await screen.findByRole("region", { name: nome }));
+
+test("Aprovar fica desabilitado sem função marcada", async () => {
+  abrir();
+  const pendentesSecao = await secao("Pendentes");
+  expect(await pendentesSecao.findByText("Bruno Alves")).toBeInTheDocument();
+  expect(pendentesSecao.getByText("bruno@x.com")).toBeInTheDocument();
+  expect(pendentesSecao.getByText("09/03/2000")).toBeInTheDocument();
+  const aprovar = pendentesSecao.getByRole("button", { name: /Aprovar/ });
+  expect(aprovar).toBeDisabled();
+  await userEvent.click(pendentesSecao.getByLabelText("Violão"));
+  expect(aprovar).toBeEnabled();
+  await userEvent.click(pendentesSecao.getByLabelText("Violão"));
+  expect(aprovar).toBeDisabled();
+});
+
+test("Aprovar envia funcao_ids marcados e move a pessoa para Ativos", async () => {
+  const chamadas = abrir();
+  const pendentesSecao = await secao("Pendentes");
+  await userEvent.click(await pendentesSecao.findByLabelText("Violão"));
+  await userEvent.click(pendentesSecao.getByLabelText("Teclado"));
+  await userEvent.click(pendentesSecao.getByRole("button", { name: /Aprovar/ }));
+  const ativosSecao = await secao("Ativos");
+  expect(await ativosSecao.findByText("Bruno Alves")).toBeInTheDocument();
+  expect(ativosSecao.getByText("Violão, Teclado")).toBeInTheDocument();
+  expect(within(screen.getByRole("region", { name: "Pendentes" })).queryByText("Bruno Alves")).not.toBeInTheDocument();
+  expect(chamadas.find((c) => c.metodo === "POST")).toEqual({
+    caminho: "/ministerios/7/membros/21/aprovar", metodo: "POST", corpo: { funcao_ids: [2, 3] },
+  });
+});
+
+test("Editar funções envia as funções marcadas", async () => {
+  const chamadas = abrir();
+  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
+  await userEvent.click(item.getByRole("button", { name: /Editar funções/ }));
+  expect(item.getByLabelText("Violão")).toBeChecked();
+  await userEvent.click(item.getByLabelText("Baixo"));
+  await userEvent.click(item.getByRole("button", { name: /Salvar/ }));
+  expect(await item.findByText("Baixo, Violão")).toBeInTheDocument();
+  expect(chamadas.find((c) => c.metodo === "PUT")).toEqual({
+    caminho: "/ministerios/7/membros/22/funcoes", metodo: "PUT", corpo: { funcao_ids: [1, 2] },
+  });
+});
+
+test("Remover pede confirmação e só chama DELETE após confirmar", async () => {
+  const confirmar = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  const chamadas = abrir();
+  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
+  await userEvent.click(item.getByRole("button", { name: /Remover/ }));
+  expect(confirmar).toHaveBeenLastCalledWith("Remover Caio Dias do ministério?");
+  expect(chamadas.some((c) => c.metodo === "DELETE")).toBe(false);
+  await userEvent.click(item.getByRole("button", { name: /Remover/ }));
+  await waitFor(() => expect(screen.queryByRole("listitem", { name: "Caio Dias" })).not.toBeInTheDocument());
+  expect(chamadas.filter((c) => c.metodo === "DELETE")).toEqual([
+    { caminho: "/ministerios/7/membros/22", metodo: "DELETE", corpo: undefined },
+  ]);
+});
+
+test("O líder não tem o botão Remover na própria linha", async () => {
+  abrir();
+  const item = within(await screen.findByRole("listitem", { name: "Lia Líder" }));
+  expect(item.queryByRole("button", { name: /Remover/ })).not.toBeInTheDocument();
+});
+
+test("Link de senha monta URL do WhatsApp com o link codificado e Copiar usa a área de transferência", async () => {
+  const escrever = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: escrever }, configurable: true });
+  abrir();
+  const item = within(await screen.findByRole("listitem", { name: "Caio Dias" }));
+  await userEvent.click(item.getByRole("button", { name: /Gerar link de senha/ }));
+  const url = "http://localhost/redefinir-senha?token=abc";
+  expect(await item.findByText(url)).toBeInTheDocument();
+  const texto = `Olá, Caio! Use este link para criar uma nova senha no Hallel (vale por 24 horas): ${url}`;
+  const whats = item.getByRole("link", { name: "Enviar pelo WhatsApp" });
+  expect(whats).toHaveAttribute("href", "https://wa.me/?text=" + encodeURIComponent(texto));
+  expect(whats).toHaveAttribute("target", "_blank");
+  expect(whats).toHaveAttribute("rel", "noopener noreferrer");
+  await userEvent.click(item.getByRole("button", { name: "Copiar" }));
+  expect(escrever).toHaveBeenCalledWith(url);
+  expect(await screen.findByText("Link copiado.")).toBeInTheDocument();
+});
+
+test("Convite mostra código e link; Gerar novo código confirma e atualiza", async () => {
+  const confirmar = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  const chamadas = abrir();
+  const conviteSecao = await secao("Convite");
+  expect(await conviteSecao.findByText("ABCD-1234")).toBeInTheDocument();
+  expect(conviteSecao.getByText(`${window.location.origin}/convite/ABCD-1234`)).toBeInTheDocument();
+  await userEvent.click(conviteSecao.getByRole("button", { name: "Gerar novo código" }));
+  expect(confirmar).toHaveBeenLastCalledWith("O código atual vai parar de funcionar.");
+  expect(chamadas.some((c) => c.caminho.endsWith("/codigo-convite"))).toBe(false);
+  await userEvent.click(conviteSecao.getByRole("button", { name: "Gerar novo código" }));
+  expect(await conviteSecao.findByText("NOVO-1234")).toBeInTheDocument();
+});
+
+test("Compartilhar convite usa navigator.share quando existe", async () => {
+  const compartilhar = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "share", { value: compartilhar, configurable: true });
+  abrir();
+  const conviteSecao = await secao("Convite");
+  await userEvent.click(await conviteSecao.findByRole("button", { name: "Compartilhar convite" }));
+  expect(compartilhar).toHaveBeenCalledWith(
+    expect.objectContaining({ title: "Convite para o Hallel", url: `${window.location.origin}/convite/ABCD-1234` }),
+  );
+});
+
+test("Compartilhar convite sem navigator.share copia o link", async () => {
+  const escrever = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { value: { writeText: escrever }, configurable: true });
+  abrir();
+  const conviteSecao = await secao("Convite");
+  await userEvent.click(await conviteSecao.findByRole("button", { name: "Compartilhar convite" }));
+  expect(escrever).toHaveBeenCalledWith(`${window.location.origin}/convite/ABCD-1234`);
+  expect(await screen.findByText("Link copiado.")).toBeInTheDocument();
+});
+
+test("Membro comum em /lider/membros é redirecionado para /", async () => {
+  const chamadas = abrir({
+    pessoa: bruno,
+    ministerios: [{ id: 7, nome: "Louvor", papel: "membro", status: "ativo", funcoes: [] }],
+  });
+  expect(await screen.findByText("local:/")).toBeInTheDocument();
+  expect(chamadas).toHaveLength(0);
+});

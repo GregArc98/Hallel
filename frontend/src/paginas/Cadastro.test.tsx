@@ -69,3 +69,11 @@ test("Cadastro desabilita o botão durante o envio", async () => {
   await preencher();
   expect(screen.getByRole("button", { name: "Criar conta" })).toBeDisabled();
 });
+
+test("Cadastro com convite leva Já tenho conta para /entrar?voltar=/convite/CODIGO", async () => {
+  simularApi(() => json(200));
+  montar(<Cadastro />, "/cadastro", "/cadastro?convite=ab3k-9xq2");
+  expect(await screen.findByRole("link", { name: "Já tenho conta" })).toHaveAttribute(
+    "href", "/entrar?voltar=%2Fconvite%2Fab3k-9xq2",
+  );
+});

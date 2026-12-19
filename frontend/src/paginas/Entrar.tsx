@@ -12,6 +12,12 @@ function destinoSeguro(voltar: string | null): string {
   return "/";
 }
 
+/** Se a pessoa veio de um convite, "Criar conta" leva o código junto. */
+function linkCriarConta(voltar: string | null): string {
+  const m = voltar?.match(/^\/convite\/([^/?#]+)$/);
+  return m ? `/cadastro?convite=${m[1]}` : "/cadastro";
+}
+
 export function Entrar() {
   const { recarregar } = useSessao();
   const navegar = useNavigate();
@@ -48,7 +54,7 @@ export function Entrar() {
         <Botao type="submit" bloco disabled={enviando}>Entrar</Botao>
       </form>
       <p><Link to="/esqueci-senha">Esqueci minha senha</Link></p>
-      <p><Link to="/cadastro">Criar conta</Link></p>
+      <p><Link to={linkCriarConta(params.get("voltar"))}>Criar conta</Link></p>
     </main>
   );
 }
