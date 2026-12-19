@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from hallel.contas.rotas import router as contas_router
 from hallel.db import get_db
+from hallel.ministerios.rotas import router as ministerios_router
 
 
 def create_app() -> FastAPI:
@@ -19,6 +20,7 @@ def create_app() -> FastAPI:
         return {"status": "ok", "banco": "ok"}
 
     app.include_router(contas_router)
+    app.include_router(ministerios_router)
 
     return app
 
