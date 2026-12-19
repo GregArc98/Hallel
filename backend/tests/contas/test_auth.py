@@ -85,19 +85,17 @@ def test_login_campos_longos_422(client):
     assert login(client, "ana@x.com", "s" * 129).status_code == 422
 
 
-def test_tentativa_bloqueada_tambem_e_registrada(client, db):
+def test_bloqueio_nao_e_deslizante(client, db, monkeypatch):
     cadastro(client)
+    base = relogio.agora()
     for _ in range(5):
         login(client, "ana@x.com", "errada123")
+    monkeypatch.setattr(relogio, "agora", lambda: base + timedelta(minutes=10))
     assert login(client, "ana@x.com", "louvor123").status_code == 429
     total = db.scalar(select(func.count()).select_from(TentativaLogin))
-    assert total == 6
-    assert (
-        db.scalar(
-            select(func.count()).select_from(TentativaLogin).where(TentativaLogin.sucesso.is_(True))
-        )
-        == 0
-    )
+    assert total == 5
+    monkeypatch.setattr(relogio, "agora", lambda: base + timedelta(minutes=16))
+    assert login(client, "ana@x.com", "louvor123").status_code == 200
 
 
 def test_eu_com_ministerios(client, db):

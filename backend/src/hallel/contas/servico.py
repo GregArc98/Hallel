@@ -74,7 +74,6 @@ def autenticar(db: Session, email: str, senha: str) -> Pessoa:
         )
     )
     if (falhas or 0) >= MAX_FALHAS:
-        _registrar_tentativa(db, email, False)
         raise MuitasTentativas
     pessoa = db.scalar(select(Pessoa).where(Pessoa.email == email))
     if pessoa is None:
