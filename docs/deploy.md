@@ -72,7 +72,7 @@ Em Workers & Pages, criar um projeto do Pages conectado ao repositório `GregArc
 | 2026-12-20 | `GET /api/saude` pelo Pages (proxy) | `{"status":"ok","banco":"ok"}`. `/api/eu` sem sessão responde 401, como esperado. |
 | 2026-12-20 | Primeiro acesso depois de 21 min parado, conferido nos logs | **6,36 s** no primeiro acesso, dos quais 5,73 s no Cloud Run: a instância e o Neon acordam juntos. Depois, 0,44 s e 0,23 s. Já acordada, de 0,20 a 0,33 s. Fica abaixo do limite de 10 s do plano. |
 | 2026-12-20 | Celular: login, recuperação de senha com e-mail real e instalação na tela de início | Funcionaram. |
-| pendente | Convite de um segundo membro em produção | |
+| 2026-12-20 | Convite de um segundo membro em produção | Funcionou: cadastro, entrada pelo código, aprovação do líder e login. O e-mail foi digitado como `gnail.com` e corrigido direto no banco. Daí veio a pendência de sugerir a correção de domínio no cadastro. |
 
 **Sobre o primeiro acesso:**
 - O Neon suspende o banco depois de 5 min sem uso e leva cerca de 1 s para acordar.
