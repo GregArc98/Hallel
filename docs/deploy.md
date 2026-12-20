@@ -69,6 +69,13 @@ Em Workers & Pages, criar um projeto do Pages conectado ao repositório `GregArc
 | Data | Checagem | Resultado |
 |---|---|---|
 | 2026-12-20 | `GET /api/saude` direto no Cloud Run | `{"status":"ok","banco":"ok"}`. A primeira chamada levou 0,61 s e a seguinte, 0,10 s. |
-| pendente | `GET /api/saude` pelo Pages (proxy) | |
-| pendente | Primeiro acesso depois de 20 min parado (3 medições) | |
-| pendente | Celular: login, convite, recuperação de senha com e-mail real, instalação na tela de início (Android e iPhone) | |
+| 2026-12-20 | `GET /api/saude` pelo Pages (proxy) | `{"status":"ok","banco":"ok"}`. `/api/eu` sem sessão responde 401, como esperado. |
+| 2026-12-20 | Primeiro acesso depois de 21 min parado, conferido nos logs | **6,36 s** no primeiro acesso, dos quais 5,73 s no Cloud Run: a instância e o Neon acordam juntos. Depois, 0,44 s e 0,23 s. Já acordada, de 0,20 a 0,33 s. Fica abaixo do limite de 10 s do plano. |
+| 2026-12-20 | Celular: login, recuperação de senha com e-mail real e instalação na tela de início | Funcionaram. |
+| pendente | Convite de um segundo membro em produção | |
+
+**Sobre o primeiro acesso:**
+- O Neon suspende o banco depois de 5 min sem uso e leva cerca de 1 s para acordar.
+- O resto é a instância do Cloud Run subindo do zero.
+- Os robôs de varredura que batem no site, como em `/api/v1/config/site`, às vezes acordam a API antes de uma pessoa chegar.
+- **Se os 6 s incomodarem:** dá para ativar o `--cpu-boost` na inicialização e mostrar no app uma mensagem de "conectando…" quando a resposta demorar. As duas coisas cabem no Plano 2.
