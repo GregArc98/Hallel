@@ -9,8 +9,8 @@ from hallel.email.mailer import MailerMemoria, SmtpMailer
 class SmtpFalso:
     instancias: ClassVar[list["SmtpFalso"]] = []
 
-    def __init__(self, host, porta):
-        self.host, self.porta = host, porta
+    def __init__(self, host, porta, timeout=None):
+        self.host, self.porta, self.timeout = host, porta, timeout
         self.chamadas: list[str] = []
         self.mensagem = None
         SmtpFalso.instancias.append(self)
@@ -48,6 +48,7 @@ def test_smtp_mailer_monta_mensagem(monkeypatch):
     SmtpMailer(settings).enviar("ana@x.com", "Assunto", "Corpo do texto")
     (smtp,) = SmtpFalso.instancias
     assert (smtp.host, smtp.porta) == ("smtp.exemplo.com", 587)
+    assert smtp.timeout == 15  # um servidor SMTP travado não pode prender a thread para sempre
     assert smtp.chamadas == ["starttls", "login", "send_message"]
     assert smtp.contexto is not None
     assert smtp.contexto.verify_mode == ssl.CERT_REQUIRED

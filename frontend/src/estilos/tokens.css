@@ -5,7 +5,7 @@
   color-scheme: light dark;
 
   --fonte: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fonte-base: 18px;
+  --fonte-base: 112.5%; /* 18px no padrão, e cresce junto com o tamanho de letra escolhido no navegador */
 
   /* Escala de tipo do M3, um passo acima: tamanho / altura de linha / peso */
   --texto-tela: 400 1.75rem/2.25rem var(--fonte);       /* 28/36 */

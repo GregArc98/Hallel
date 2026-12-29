@@ -224,7 +224,8 @@ export function Membros() {
                 </div>
                 <MenuAcoes rotulo={`Ações de ${m.pessoa.nome}`} itens={acoesDe(m)} />
               </div>
-              {mostrar(chaveDe(m))}
+              {/* Com a folha aberta, o aviso aparece só dentro dela (senão o leitor de tela lê duas vezes). */}
+              {!folhaDe("funcoes", m) && mostrar(chaveDe(m))}
 
               {folhaDe("funcoes", m) && (
                 <Folha titulo={`Funções de ${m.pessoa.nome}`} aoFechar={() => setFolha(null)}>

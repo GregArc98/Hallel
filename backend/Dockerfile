@@ -15,4 +15,4 @@ USER hallel
 EXPOSE 8080
 
 # O Cloud Run define PORT; fora dele, a porta padrão é 8080.
-CMD uvicorn hallel.main:app --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers --forwarded-allow-ips="*"
+CMD exec uvicorn hallel.main:app --host 0.0.0.0 --port ${PORT:-8080} --proxy-headers --forwarded-allow-ips="*"

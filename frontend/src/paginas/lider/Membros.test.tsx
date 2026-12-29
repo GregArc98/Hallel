@@ -20,6 +20,7 @@ let ativos: Membro[];
 let codigo: string;
 let segurar: Promise<void> | null; // quando definido, escritas ficam pendentes até liberar
 let falharRemocao: boolean;
+let falharFuncoes: boolean;
 
 function api(c: { caminho: string; metodo: string; corpo: unknown }) {
   const { caminho, metodo, corpo } = c;
@@ -35,6 +36,7 @@ function api(c: { caminho: string; metodo: string; corpo: unknown }) {
     return json(200, aprovado);
   }
   if (caminho === "/ministerios/7/membros/22/funcoes" && metodo === "PUT") {
+    if (falharFuncoes) return json(409, { detail: "Não foi possível salvar." });
     const ids = (corpo as { funcao_ids: number[] }).funcao_ids;
     ativos = ativos.map((m) => (m.id === 22 ? { ...m, funcoes: FUNCOES.filter((f) => ids.includes(f.id)) } : m));
     return json(200, ativos[1]);
@@ -62,6 +64,7 @@ beforeEach(() => {
   codigo = "ABCD-1234";
   segurar = null;
   falharRemocao = false;
+  falharFuncoes = false;
   pendentes = [{ id: 21, pessoa: bruno, papel: "membro", status: "pendente", funcoes: [] }];
   ativos = [
     { id: 20, pessoa: lia, papel: "lider", status: "ativo", funcoes: [{ id: 1, nome: "Baixo" }] },
@@ -352,4 +355,14 @@ test("Depois de recusar alguém, o foco vai para o título Esperando aprovação
   await userEvent.click(await sec.findByRole("button", { name: "Recusar Bruno Alves" }));
   await noDialogo("Recusar");
   await waitFor(() => expect(screen.getByRole("heading", { name: /^Esperando aprovação/ })).toHaveFocus());
+});
+
+test("Erro ao salvar funções aparece uma vez só, dentro da folha", async () => {
+  falharFuncoes = true;
+  abrir();
+  await acao("Caio Dias", "Editar funções");
+  const folha = within(screen.getByRole("dialog", { name: "Funções de Caio Dias" }));
+  await userEvent.click(folha.getByRole("button", { name: "Salvar" }));
+  expect(await folha.findByText("Não foi possível salvar.")).toBeInTheDocument();
+  expect(screen.getAllByText("Não foi possível salvar.")).toHaveLength(1);
 });

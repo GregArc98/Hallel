@@ -10,7 +10,11 @@ class Base(DeclarativeBase):
     pass
 
 
-engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+# connect_timeout: se o banco não responder (o Neon dorme e acorda), a conexão desiste
+# em vez de prender a requisição sem limite.
+engine = create_engine(
+    get_settings().database_url, pool_pre_ping=True, connect_args={"connect_timeout": 10}
+)
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 

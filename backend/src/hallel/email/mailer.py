@@ -21,7 +21,7 @@ class SmtpMailer:
         mensagem["To"] = para
         mensagem["Subject"] = assunto
         mensagem.set_content(texto)
-        with smtplib.SMTP(s.smtp_host, s.smtp_porta) as smtp:
+        with smtplib.SMTP(s.smtp_host, s.smtp_porta, timeout=15) as smtp:
             smtp.starttls(context=ssl.create_default_context())
             smtp.login(s.smtp_usuario, s.smtp_senha)
             smtp.send_message(mensagem)

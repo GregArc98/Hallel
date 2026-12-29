@@ -8,9 +8,21 @@ import { Campo } from "../componentes/Campo";
 import { TelaConta } from "../componentes/TelaConta";
 import { useSessao } from "../sessao/SessaoContexto";
 
-/** Só aceita caminho do próprio site: começa com "/" e não com "//" nem "/\". */
+/**
+ * Só aceita caminho do próprio site. Quem decide é o próprio navegador: o caminho é resolvido
+ * contra a origem atual e precisa continuar nela (pega "//x", "/\x" e "/<TAB>/x", que o
+ * navegador limpa e vira outro site).
+ */
 function destinoSeguro(voltar: string | null): string {
-  if (voltar && voltar.startsWith("/") && !voltar.startsWith("//") && !voltar.startsWith("/\\")) return voltar;
+  if (!voltar || !voltar.startsWith("/")) return "/";
+  try {
+    const url = new URL(voltar, window.location.origin);
+    if (url.origin === window.location.origin && !/[\t\n\r]/.test(voltar)) {
+      return url.pathname + url.search + url.hash;
+    }
+  } catch {
+    /* caminho que nem vira URL: vai para o início */
+  }
   return "/";
 }
 

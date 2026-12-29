@@ -48,7 +48,7 @@ test("Entrar volta para o caminho de voltar", async () => {
   expect(await screen.findByText("local:/ministerio/entrar")).toBeInTheDocument();
 });
 
-test.each(["//evil.com", "/\\evil.com", "https://evil.com", "evil"])(
+test.each(["//evil.com", "/\\evil.com", "https://evil.com", "evil", "/\t/evil.com", "/\n/evil.com"])(
   "Entrar ignora voltar inseguro %s",
   async (voltar) => {
     simularApi(() => json(200, { id: 1 }));
