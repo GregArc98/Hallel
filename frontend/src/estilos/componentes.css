@@ -1,0 +1,305 @@
+/* Estilos dos componentes visuais (casca, camadas, listas). Usa os tokens de tokens.css. */
+
+/* ---------- Casca: barra superior, conteúdo, abas ---------- */
+.casca__conteudo { padding-top: var(--espaco-2); }
+.casca--com-abas .casca__conteudo { padding-bottom: calc(80px + var(--espaco-5) + env(safe-area-inset-bottom)); }
+.barra-superior {
+  max-width: var(--largura-conteudo); margin: 0 auto;
+  display: flex; align-items: center; gap: var(--espaco-1);
+  min-height: 64px; padding: var(--espaco-2) var(--espaco-4) 0 var(--espaco-1);
+}
+.barra-superior__menu { color: var(--cor-texto); flex: none; }
+.barra-superior__titulos { min-width: 0; }
+.barra-superior__titulo { font: var(--texto-tela); margin: 0; overflow-wrap: anywhere; }
+.barra-superior__ministerio {
+  margin: 0; font: var(--texto-pequeno); font-size: 0.8125rem; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--cor-texto-suave);
+}
+
+.abas {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: center;
+  min-height: 80px; padding: var(--espaco-3) 0 calc(var(--espaco-4) + env(safe-area-inset-bottom));
+  background: var(--cor-superficie-media);
+}
+.abas__item {
+  flex: 1; max-width: 120px; display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1);
+  color: var(--cor-texto-suave); text-decoration: none; font-weight: 500;
+}
+.abas__indicador { display: grid; place-items: center; width: 64px; height: 32px; border-radius: 16px; transition: background-color 200ms; }
+.abas__rotulo { font: var(--texto-pequeno); }
+.abas__item[aria-current="page"] { color: var(--cor-texto); }
+.abas__item[aria-current="page"] .abas__indicador { background: var(--cor-recipiente-secundario); color: var(--cor-sobre-recipiente-secundario); }
+.abas__item[aria-current="page"] .abas__rotulo { font-weight: 700; }
+
+/* ---------- Véu e menu lateral (gaveta modal do M3) ---------- */
+.veu { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / 0.4); animation: aparecer 200ms ease-out; }
+.gaveta {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 21;
+  width: min(320px, 85vw); display: flex; flex-direction: column;
+  padding: var(--espaco-5) var(--espaco-3) var(--espaco-4);
+  background: var(--cor-superficie-baixa); border-radius: 0 var(--raio-g) var(--raio-g) 0; box-shadow: var(--sombra-3);
+  animation: deslizar-esquerda 200ms var(--curva-entrada);
+}
+.gaveta__perfil {
+  display: flex; align-items: center; gap: var(--espaco-3); padding: var(--espaco-4);
+  border-radius: var(--raio-g); background: var(--cor-recipiente-primario); color: var(--cor-sobre-recipiente-primario);
+}
+.gaveta__foto {
+  flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  background: rgb(255 255 255 / 0.2); font: var(--texto-titulo);
+}
+.gaveta__perfil-texto { min-width: 0; display: flex; flex-direction: column; }
+.gaveta__nome { font: var(--texto-subtitulo); overflow-wrap: anywhere; }
+.gaveta__email { font: var(--texto-apoio); font-size: 0.875rem; color: var(--cor-sobre-recipiente-primario-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gaveta__fim { margin-top: auto; }
+.divisor { border: 0; height: 1px; background: var(--cor-contorno-suave); margin: var(--espaco-2) var(--espaco-4); }
+.item-menu {
+  display: flex; align-items: center; gap: var(--espaco-3); width: 100%; min-height: 56px;
+  padding: 0 var(--espaco-4); border: 0; border-radius: 28px; background: transparent;
+  font: var(--texto-rotulo); font-size: 1.0625rem; color: var(--cor-texto-suave); cursor: pointer; text-align: left;
+}
+.item-menu:hover { background: color-mix(in srgb, var(--cor-texto) 8%, transparent); }
+
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes deslizar-esquerda { from { transform: translateX(-100%); } }
+
+/* ---------- Cartões do Início ---------- */
+.bolha-icone {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--raio-m);
+  background: var(--cor-recipiente-secundario); color: var(--cor-sobre-recipiente-secundario);
+}
+.cartao-vazio {
+  display: flex; align-items: center; gap: var(--espaco-4); padding: var(--espaco-4);
+  border-radius: var(--raio-g); background: var(--cor-superficie-baixa); box-shadow: var(--sombra-1);
+}
+.cartao-vazio p { margin: 0; color: var(--cor-texto-suave); }
+.cartao-acao {
+  display: flex; align-items: center; gap: var(--espaco-4); padding: var(--espaco-4); min-height: 76px;
+  border-radius: var(--raio-g); background: var(--cor-superficie-media); color: var(--cor-texto); text-decoration: none; font-weight: 400;
+  transition: background-color 150ms;
+}
+.cartao-acao:hover { background: var(--cor-superficie-alta); }
+.cartao-acao__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cartao-acao__titulo { font: var(--texto-subtitulo); }
+.cartao-acao__apoio { font: var(--texto-apoio); color: var(--cor-texto-suave); }
+.selo {
+  flex: none; display: grid; place-items: center; min-width: 28px; height: 28px; padding: 0 var(--espaco-2);
+  border-radius: 14px; background: var(--cor-erro); color: var(--cor-sobre-erro); font: var(--texto-rotulo); font-weight: 700;
+}
+
+/* ---------- Camadas: folha, diálogo, menu de ações ---------- */
+.veu--camada { z-index: 30; }
+.folha {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 31;
+  max-width: 640px; margin: 0 auto; max-height: 90vh; overflow-y: auto;
+  padding: var(--espaco-3) var(--espaco-5) calc(var(--espaco-5) + env(safe-area-inset-bottom));
+  background: var(--cor-superficie-baixa); border-radius: var(--raio-xg) var(--raio-xg) 0 0; box-shadow: var(--sombra-3);
+  animation: subir 250ms var(--curva-entrada);
+}
+.folha__alca { width: 32px; height: 4px; border-radius: 2px; margin: 0 auto var(--espaco-4); background: var(--cor-texto-suave); opacity: 0.4; }
+.folha__titulo { margin: 0 0 var(--espaco-3); }
+.folha__acoes { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--espaco-2); margin-top: var(--espaco-5); }
+
+.dialogo {
+  position: fixed; z-index: 31; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(400px, calc(100vw - 48px)); padding: var(--espaco-5);
+  background: var(--cor-superficie-alta); border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
+  animation: aparecer 150ms ease-out;
+}
+.dialogo__titulo { margin: 0 0 var(--espaco-3); font: var(--texto-tela); font-size: 1.5rem; line-height: 2rem; }
+.dialogo__texto { margin: 0; color: var(--cor-texto-suave); }
+.dialogo__acoes { display: flex; justify-content: flex-end; gap: var(--espaco-2); margin-top: var(--espaco-5); }
+.botao--sem-borda { border-color: transparent; padding: 0 var(--espaco-3); }
+
+.menu-acoes { position: relative; flex: none; }
+.menu-acoes__lista {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 15; width: max-content; min-width: 220px; max-width: calc(100vw - 32px); padding: var(--espaco-2) 0;
+  background: var(--cor-superficie-media); border-radius: var(--raio-p); box-shadow: var(--sombra-3);
+  animation: aparecer 120ms ease-out;
+}
+.menu-acoes__lista .item-menu { border-radius: 0; min-height: 52px; padding-right: var(--espaco-5); color: var(--cor-texto); white-space: nowrap; }
+.menu-acoes__lista .item-menu .icone { color: var(--cor-texto-suave); }
+.item-menu--perigo, .menu-acoes__lista .item-menu--perigo, .menu-acoes__lista .item-menu--perigo .icone { color: var(--cor-erro); }
+.divisor--menu { margin: var(--espaco-2) 0; }
+
+@keyframes subir { from { transform: translateY(100%); } }
+
+/* ---------- Ministério ---------- */
+.contagem { margin-left: var(--espaco-2); font: var(--texto-rotulo); color: var(--cor-texto-suave); }
+.texto-suave { color: var(--cor-texto-suave); font: var(--texto-apoio); margin: 0 0 var(--espaco-2); }
+.avatar {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--cor-recipiente-secundario); color: var(--cor-sobre-recipiente-secundario); font: var(--texto-rotulo);
+}
+.pendentes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--espaco-3); }
+.cartao-pendente { padding: var(--espaco-4); border-radius: var(--raio-g); background: var(--cor-superficie-media); }
+.pessoa { display: flex; align-items: center; gap: var(--espaco-3); }
+.pessoa__texto { min-width: 0; }
+.pessoa__nome { overflow-wrap: anywhere; }
+.pessoa__apoio { margin: 0; font: var(--texto-apoio); color: var(--cor-texto-suave); overflow-wrap: anywhere; }
+.cartao-pendente__acoes { display: flex; gap: var(--espaco-2); margin-top: var(--espaco-4); }
+.cartao-pendente__acoes .botao { flex: 1; padding: 0 var(--espaco-3); }
+.dica { margin: var(--espaco-2) 0 0; text-align: center; font: var(--texto-apoio); font-size: 0.875rem; color: var(--cor-texto-suave); }
+.cartao-pendente .aviso { margin: var(--espaco-3) 0 0; }
+
+.filtros { border: 0; padding: 0; margin: var(--espaco-4) 0 0; min-width: 0; }
+.filtros__legenda { padding: 0; margin-bottom: var(--espaco-2); font: var(--texto-rotulo); font-size: 0.875rem; color: var(--cor-texto-suave); }
+.filtros__lista { display: flex; flex-wrap: wrap; gap: var(--espaco-2); }
+.filtro {
+  position: relative; display: inline-flex; align-items: center; gap: var(--espaco-1);
+  min-height: var(--alvo-minimo); padding: 0 var(--espaco-4); border-radius: var(--raio-p);
+  border: 1px solid var(--cor-contorno); color: var(--cor-texto-suave); font: var(--texto-rotulo); cursor: pointer;
+}
+.filtro__caixa { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.filtro__marca { display: none; }
+.filtro:has(.filtro__caixa:checked) {
+  background: var(--cor-recipiente-secundario); color: var(--cor-sobre-recipiente-secundario);
+  border-color: transparent; padding-left: var(--espaco-3);
+}
+.filtro:has(.filtro__caixa:checked) .filtro__marca { display: inline-grid; }
+.filtro:has(.filtro__caixa:focus-visible) { outline: 3px solid var(--cor-primaria); outline-offset: 2px; }
+
+.lista { list-style: none; margin: 0; padding: 0; border-radius: var(--raio-g); background: var(--cor-superficie-baixa); }
+.lista__item + .lista__item { border-top: 1px solid var(--cor-contorno-suave); }
+.lista__item > .aviso { margin: 0 var(--espaco-4) var(--espaco-3); }
+.lista__linha { display: flex; align-items: center; gap: var(--espaco-3); min-height: 72px; padding: var(--espaco-2) var(--espaco-1) var(--espaco-2) var(--espaco-4); }
+.lista__texto { flex: 1; min-width: 0; }
+.lista__nome { overflow-wrap: anywhere; }
+.voce { margin-left: var(--espaco-2); font: var(--texto-pequeno); color: var(--cor-primaria); }
+.lista__apoio { display: block; font: var(--texto-apoio); color: var(--cor-texto-suave); }
+
+.cartao-convite { padding: var(--espaco-5); border-radius: var(--raio-g); background: var(--cor-superficie-media); }
+.cartao-convite .texto-suave { margin: 0; }
+.codigo { margin: var(--espaco-1) 0 var(--espaco-2); font: 500 2.25rem/2.75rem var(--fonte); letter-spacing: 0.12em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.caixa-link {
+  margin: var(--espaco-3) 0 0; padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio-p);
+  border: 1px solid var(--cor-contorno-suave); font: var(--texto-apoio); color: var(--cor-texto);
+}
+.cartao-convite__acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-2); margin-top: var(--espaco-4); }
+.cartao-convite .aviso { margin: var(--espaco-3) 0 0; }
+.folha__acoes--cheias .botao { flex: 1; }
+.folha .aviso { margin: var(--espaco-3) 0 0; }
+
+/* ---------- Telas de conta: tudo no verde-escuro do logo da PIBSC ----------
+   Os tokens são trocados aqui dentro, então campos, botões e avisos se ajustam sozinhos ao fundo verde. */
+.tela-conta { min-height: 100vh; display: flex; flex-direction: column; background: #04422c; color: #ffffff; }
+/* Nas telas todas em verde, os tokens viram os do fundo verde. No Entrar, só o topo é verde
+   e o formulário fica no painel claro, com os tokens normais do tema. */
+.tela-conta--verde {
+  --cor-fundo: #04422c;
+  --cor-texto: #ffffff;
+  --cor-texto-suave: #c4dccd;
+  --cor-contorno: #86ad98;
+  --cor-primaria: #ffffff;
+  --cor-sobre-primaria: #04422c;
+  --cor-erro: #ffb4ab;
+  --cor-recipiente-erro: #93000a;
+  --cor-sobre-recipiente-erro: #ffdad6;
+  --cor-sucesso: #d4f7e3;
+  --cor-sucesso-fundo: #0e5c40;
+}
+.tela-conta .campo { --campo-raio: 20px; }
+.tela-conta__marca { display: flex; justify-content: center; padding: 14vh var(--espaco-4) 9vh; }
+.tela-conta__barra { position: relative; display: flex; align-items: center; justify-content: center; min-height: 64px; padding: var(--espaco-5) var(--espaco-4) 0; }
+.tela-conta__titulo { margin: 0; text-align: center; font: 500 1.75rem/2.25rem var(--fonte); color: #ffffff; }
+main.tela-conta__conteudo {
+  flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 30rem;
+  margin: 0 auto; padding: var(--espaco-5) var(--espaco-4) var(--espaco-5);
+}
+.tela-conta__conteudo > p, .tela-conta__cartao > p { color: var(--cor-texto-suave); text-align: center; }
+.tela-conta form .botao--bloco { margin-top: var(--espaco-3); min-height: 56px; font-size: 1.0625rem; }
+.tela-conta__direita { display: flex; justify-content: flex-end; margin: calc(-1 * var(--espaco-2)) 0 var(--espaco-2); }
+.tela-conta__links { display: flex; flex-direction: column; align-items: center; gap: var(--espaco-1); margin-top: var(--espaco-4); }
+.tela-conta__rodape { margin-top: auto; padding-top: var(--espaco-6); text-align: center; color: var(--cor-texto-suave); }
+.tela-conta__rodape .botao--texto { padding: 0 var(--espaco-2); font-weight: 700; }
+.tela-conta--verde .botao--texto { color: #ffffff; }
+/* Nas telas verdes: o rodapé vem logo depois do formulário e o calendário do campo de data fica claro. */
+.tela-conta--verde .tela-conta__rodape { margin-top: var(--espaco-5); padding-top: 0; }
+.tela-conta--verde .campo__entrada { color-scheme: dark; }
+/* Título e formulário formam um bloco só, centralizado na altura: a sobra fica dividida em cima e embaixo. */
+.tela-conta--verde { justify-content: center; padding: var(--espaco-5) 0 calc(var(--espaco-6) + env(safe-area-inset-bottom)); }
+.tela-conta--verde main.tela-conta__conteudo { flex: none; padding-top: var(--espaco-5); }
+.tela-conta > main > .botao, .tela-conta__cartao > .botao { margin-top: var(--espaco-2); }
+.tela-conta__cartao {
+  --cor-fundo: #0b5239;
+  margin: var(--espaco-5) 0 0; padding: var(--espaco-5) var(--espaco-5) var(--espaco-5);
+  border-radius: var(--raio-xg); background: var(--cor-fundo);
+  display: flex; flex-direction: column; align-items: stretch;
+}
+.tela-conta__selo {
+  align-self: center; display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: var(--espaco-4);
+  border-radius: 50%; background: rgb(255 255 255 / 0.12); color: #ffffff;
+}
+main.tela-conta__painel {
+  max-width: none; margin: 0; padding: var(--espaco-6) var(--espaco-4) var(--espaco-5);
+  background: var(--cor-fundo); color: var(--cor-texto); border-radius: var(--raio-xg) var(--raio-xg) 0 0;
+}
+.tela-conta__painel > * { width: 100%; max-width: 28rem; margin-left: auto; margin-right: auto; }
+/* O verde absorve a sobra de altura e o painel fica do tamanho do conteúdo:
+   formulário e "Não tem conta?" ficam juntos, sem buraco no meio. */
+.tela-conta--painel .tela-conta__marca {
+  flex: 1; position: relative; overflow: hidden; align-items: center; min-height: 34vh;
+  padding: var(--espaco-6) var(--espaco-4) calc(var(--espaco-6) + 72px);
+}
+.tela-conta__ondas { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: 130px; fill: #ffffff; opacity: 0.13; }
+.tela-conta--painel .marca { position: relative; }
+/* O painel sobe 32px por cima da onda: nos cantos arredondados aparece a onda, não o verde de trás. */
+.tela-conta--painel main.tela-conta__painel {
+  flex: none; position: relative; margin-top: -32px;
+  padding: calc(var(--espaco-6) + var(--espaco-2)) var(--espaco-4) calc(var(--espaco-6) + env(safe-area-inset-bottom));
+}
+.tela-conta__painel .campo { margin-bottom: var(--espaco-4); }
+.tela-conta__painel .tela-conta__direita { margin: calc(-1 * var(--espaco-2)) 0 var(--espaco-4); }
+.tela-conta__painel .tela-conta__rodape { margin-top: var(--espaco-6); padding-top: 0; }
+.tela-conta__painel form .botao--bloco { margin-top: 0; }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Telas largas (tablet e PC: o pessoal também ensaia em casa) ----------
+   Classes de janela do M3: compacta < 600px, média 600–839px, expandida ≥ 840px. */
+@media (min-width: 600px) {
+  /* A barra de abas vira trilho de navegação na lateral esquerda. */
+  .abas {
+    top: 0; right: auto; width: 96px; min-height: 0;
+    flex-direction: column; justify-content: flex-start; gap: var(--espaco-3);
+    padding: 96px 0 var(--espaco-4); background: var(--cor-superficie-baixa);
+  }
+  .abas__item { flex: none; max-width: none; width: 100%; }
+  .abas__indicador { width: 56px; }
+  .casca--com-abas { padding-left: 96px; }
+  .casca--com-abas .casca__conteudo { padding-bottom: var(--espaco-6); }
+  .casca__conteudo, .barra-superior { padding-left: var(--espaco-5); padding-right: var(--espaco-5); }
+  .barra-superior { padding-left: var(--espaco-3); }
+
+  /* Folhas viram janelas centralizadas. */
+  .folha {
+    left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%);
+    width: min(560px, calc(100vw - 48px)); border-radius: var(--raio-xg);
+    padding-top: var(--espaco-5); animation: aparecer 150ms ease-out;
+  }
+  .folha__alca { display: none; }
+
+  .tela-conta__marca { padding: 12vh var(--espaco-4) 6vh; }
+  .tela-conta__barra { max-width: 30rem; width: 100%; margin: 0 auto; }
+  main.tela-conta__painel {
+    flex: none; width: calc(100% - 2 * var(--espaco-4)); max-width: 30rem; margin: 0 auto 8vh;
+    padding: var(--espaco-6) var(--espaco-5); border-radius: var(--raio-xg); box-shadow: var(--sombra-3);
+  }
+  .tela-conta--painel .tela-conta__marca { flex: none; min-height: 42vh; }
+  .tela-conta--painel main.tela-conta__painel { margin-top: -64px; padding-top: var(--espaco-6); }
+}
+
+@media (min-width: 840px) {
+  .casca__conteudo, .barra-superior { max-width: 56rem; }
+  .barra-superior { padding-top: var(--espaco-4); }
+  .pendentes { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+  .cartao-convite { max-width: 36rem; }
+}
+
+/* ---------- Marca Hallel ---------- */
+.marca {
+  display: inline-flex; align-items: baseline; color: #ffffff; line-height: 1;
+  font-family: "Outfit", var(--fonte); font-weight: 700; letter-spacing: -0.04em;
+}
+.marca__barra { display: inline-block; width: 0.13em; margin: 0 0.035em; border-radius: 0.07em; background: currentColor; }
+.marca__barra--tom { background: #ff4545; }

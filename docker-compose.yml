@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: hallel
+      POSTGRES_PASSWORD: hallel
+      POSTGRES_DB: hallel
+    volumes:
+      - ./docker/initdb:/docker-entrypoint-initdb.d
+      - hallel_pgdata:/var/lib/postgresql/data
+
+volumes:
+  hallel_pgdata:

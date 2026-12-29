@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallel: direções visuais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Public+Sans:wght@400..700&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* ---------- Página de comparação (moldura neutra) ---------- */
+:root { --pg-fundo:#ececea; --pg-texto:#1c1c1c; --pg-suave:#555; --pg-borda:#cfcfcb; }
+body[data-tema="escuro"] { --pg-fundo:#151515; --pg-texto:#eee; --pg-suave:#aaa; --pg-borda:#333; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--pg-fundo); color:var(--pg-texto); font:16px/1.5 system-ui, sans-serif; }
+.pg-topo { position:sticky; top:0; z-index:10; background:var(--pg-fundo); border-bottom:1px solid var(--pg-borda);
+  padding:12px 16px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+.pg-topo h1 { font-size:18px; margin:0; }
+.pg-topo nav { display:flex; gap:8px; flex-wrap:wrap; }
+.pg-topo button, .pg-topo a { font:inherit; font-size:14px; padding:6px 12px; border-radius:999px; border:1px solid var(--pg-borda);
+  background:transparent; color:var(--pg-texto); text-decoration:none; cursor:pointer; }
+.pg-topo button[aria-pressed="true"] { background:var(--pg-texto); color:var(--pg-fundo); }
+.direcao { padding:28px 16px 40px; border-bottom:1px solid var(--pg-borda); }
+.direcao > header { max-width:780px; margin:0 auto 20px; }
+.direcao h2 { font-size:24px; margin:0 0 4px; }
+.direcao > header h2 { font-family:system-ui, sans-serif; font-size:24px; font-weight:700; letter-spacing:0; margin:0 0 4px; }
+.direcao .tese { margin:0 0 8px; font-size:17px; }
+.direcao .ficha { margin:0; padding-left:18px; color:var(--pg-suave); font-size:14px; }
+.telas { display:flex; flex-wrap:wrap; gap:24px; justify-content:center; }
+.tela { width:375px; }
+.tela figcaption { font-size:13px; color:var(--pg-suave); margin:0 0 6px; text-align:center; }
+.celular { width:375px; height:780px; border-radius:36px; overflow:hidden; position:relative;
+  border:8px solid #0a0a0a; box-shadow:0 12px 30px rgba(0,0,0,.18); }
+.rolagem { height:100%; overflow-y:auto; padding-bottom:96px; scrollbar-width:none; }
+.rolagem::-webkit-scrollbar { display:none; }
+.aviso-pg { max-width:780px; margin:16px auto 0; font-size:14px; color:var(--pg-suave); padding:0 16px; }
+svg.ic { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.so-leitor { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+
+/* ================= A: PALCO ================= */
+.A { --f:'Bricolage Grotesque', sans-serif;
+  --fundo:#F5F0E1; --sup:#FFFFFF; --sup2:#EAE3CE; --texto:#0A2A1C; --suave:#3F5C4E; --borda:#D5CCB2;
+  --prim:#0B6B4A; --sobre-prim:#FFFFFF; --verm:#C21F28; --sobre-verm:#FFFFFF; --hero:#0B4A32; --hero-texto:#F5F0E1; --hero-suave:#BFD8C9;
+  --chip:#E4EFE8; --chip-texto:#0B4A32; }
+body[data-tema="escuro"] .A { --fundo:#07160F; --sup:#0F2419; --sup2:#163323; --texto:#EEF5EF; --suave:#A9C2B3; --borda:#24432F;
+  --prim:#3DDC97; --sobre-prim:#04140C; --verm:#FF5A5F; --sobre-verm:#1A0306; --hero:#0E3A27; --hero-texto:#F2FBF5; --hero-suave:#A7D3BA;
+  --chip:#173826; --chip-texto:#BFF0D6; }
+.A .celular { background:var(--fundo); color:var(--texto); font-family:var(--f); font-size:18px; line-height:1.45; }
+.A .barra { display:flex; align-items:center; justify-content:space-between; padding:18px 20px 8px; }
+.A .marca { display:flex; align-items:center; gap:8px; font-weight:800; font-size:22px; letter-spacing:-0.02em; }
+.A .avatar { width:40px; height:40px; border-radius:50%; background:var(--prim); color:var(--sobre-prim); display:grid; place-items:center; font-weight:700; font-size:16px; }
+.A .ola { padding:4px 20px 12px; font-size:30px; font-weight:800; letter-spacing:-0.03em; line-height:1.1; margin:0; }
+.A h2 { font-size:20px; font-weight:700; margin:24px 20px 10px; letter-spacing:-0.01em; }
+.A .hero { margin:0 12px; background:var(--hero); color:var(--hero-texto); border-radius:24px; padding:20px; }
+.A .hero-topo { display:flex; align-items:flex-end; gap:14px; }
+.A .hora { font-size:64px; font-weight:800; line-height:.9; letter-spacing:-0.04em; font-variant-numeric:tabular-nums; }
+.A .quando { font-size:16px; color:var(--hero-suave); line-height:1.3; padding-bottom:4px; }
+.A .quando strong { display:block; color:var(--hero-texto); font-size:19px; }
+.A .funcao-chip { display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:6px 12px; border-radius:999px;
+  background:rgba(255,255,255,.12); font-size:16px; font-weight:600; }
+.A .setlist { list-style:none; margin:16px 0 0; padding:0; border-top:1px solid rgba(255,255,255,.16); }
+.A .setlist li { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.16); }
+.A .ordem { width:22px; font-size:15px; color:var(--hero-suave); font-variant-numeric:tabular-nums; }
+.A .musica { flex:1; min-width:0; }
+.A .musica b { display:block; font-weight:600; font-size:18px; line-height:1.25; }
+.A .musica small { font-size:14px; color:var(--hero-suave); }
+.A .tom { min-width:44px; height:44px; padding:0 8px; border-radius:12px; background:var(--verm); color:var(--sobre-verm);
+  display:grid; place-items:center; font-weight:800; font-size:22px; letter-spacing:-0.02em; }
+.A .acoes { display:flex; gap:10px; margin-top:18px; }
+.A .bt { flex:1; min-height:52px; border-radius:999px; border:2px solid transparent; font:inherit; font-weight:700; font-size:17px; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.A .bt-prim { background:var(--prim); color:var(--sobre-prim); }
+.A .hero .bt-prim { background:#3DDC97; color:#04140C; }
+.A .bt-sec { background:transparent; color:inherit; border-color:currentColor; }
+.A .bt[disabled] { opacity:.45; }
+.A .atalho { margin:16px 12px 0; display:flex; align-items:center; gap:14px; padding:16px; border-radius:20px;
+  background:var(--sup); border:1px solid var(--borda); color:var(--texto); text-decoration:none; }
+.A .badge { min-width:40px; height:40px; border-radius:12px; background:var(--verm); color:var(--sobre-verm); display:grid; place-items:center; font-weight:800; font-size:20px; }
+.A .atalho span { flex:1; font-weight:600; line-height:1.3; }
+.A .atalho small { display:block; font-weight:400; color:var(--suave); font-size:15px; }
+.A .linha { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--borda); }
+.A .dia { width:52px; text-align:center; line-height:1.05; }
+.A .dia b { display:block; font-size:24px; font-weight:800; }
+.A .dia small { font-size:13px; text-transform:uppercase; color:var(--suave); letter-spacing:.04em; }
+.A .linha .txt { flex:1; }
+.A .linha .txt small { display:block; color:var(--suave); font-size:15px; }
+.A .abas { position:absolute; left:0; right:0; bottom:0; display:flex; background:var(--sup); border-top:1px solid var(--borda); padding:6px 4px 14px; }
+.A .abas a { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; font-weight:600; color:var(--suave); text-decoration:none; padding:6px 0; border-radius:14px; }
+.A .abas a[aria-current] { color:var(--prim); }
+.A .abas a[aria-current] svg { background:var(--chip); border-radius:999px; padding:3px 14px; width:52px; height:28px; color:var(--chip-texto); }
+/* Membros A */
+.A .titulo { padding:18px 20px 4px; font-size:34px; font-weight:800; letter-spacing:-0.03em; margin:0; }
+.A .resumo { padding:0 20px; color:var(--suave); margin:0; font-size:16px; }
+.A .cartao { margin:0 12px 12px; padding:18px; border-radius:20px; background:var(--sup); border:1px solid var(--borda); }
+.A .cartao h3 { margin:0; font-size:21px; letter-spacing:-0.01em; }
+.A .cartao .meta { margin:2px 0 0; color:var(--suave); font-size:15px; }
+.A fieldset { border:0; padding:0; margin:14px 0 0; }
+.A legend { font-weight:700; font-size:16px; margin-bottom:8px; }
+.A .chips { display:flex; flex-wrap:wrap; gap:8px; }
+.A .chips label { position:relative; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:999px;
+  border:2px solid var(--borda); font-weight:600; font-size:16px; cursor:pointer; }
+.A .chips input { position:absolute; opacity:0; }
+.A .chips label:has(input:checked) { background:var(--prim); border-color:var(--prim); color:var(--sobre-prim); }
+.A .chips label svg { width:18px; height:18px; display:none; }
+.A .chips label:has(input:checked) svg { display:block; }
+.A .cartao .bt { width:100%; margin-top:16px; }
+.A .dica { font-size:15px; color:var(--suave); margin:8px 0 0; text-align:center; }
+.A .pessoa { display:flex; align-items:center; gap:14px; padding:12px 20px; border-bottom:1px solid var(--borda); color:inherit; text-decoration:none; }
+.A .ini { width:44px; height:44px; border-radius:50%; background:var(--chip); color:var(--chip-texto); display:grid; place-items:center; font-weight:700; font-size:16px; flex:none; }
+.A .pessoa .txt { flex:1; min-width:0; }
+.A .pessoa .txt b { display:block; font-weight:600; }
+.A .pessoa .txt small { color:var(--suave); font-size:15px; }
+.A .convite { margin:0 12px; padding:20px; border-radius:20px; background:var(--hero); color:var(--hero-texto); }
+.A .codigo { font-size:40px; font-weight:800; letter-spacing:.06em; margin:4px 0 14px; font-variant-numeric:tabular-nums; }
+.A .convite .bt-prim { background:#3DDC97; color:#04140C; width:100%; }
+.A .convite .link-sec { display:block; text-align:center; margin-top:12px; color:var(--hero-suave); font-size:16px; text-underline-offset:.2em; }
+
+/* ================= P: PALCO AJUSTADO (A + letra e tom da B) ================= */
+/* Vermelho vivo da cruz, ajustado para ser lido sobre o verde (contraste ~4:1, letra grande).
+   O verde do cartão fica um pouco mais fundo para o vermelho saltar. */
+.A.P { --hero:#073322; --tom-hero:#FF4545; }
+body[data-tema="escuro"] .A.P { --hero:#0E3A27; --tom-hero:#FF4545; }
+.A .atalho .badge { flex:none; }
+.P .badge { min-width:30px; height:30px; padding:0 9px; border-radius:999px; font-size:16px; }
+.P .hero-topo { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:0; }
+.P .hora { font-size:58px; padding-right:14px; }
+.P .quando { padding:2px 0 2px 16px; border-left:1px solid rgba(255,255,255,.22); }
+.P .quando strong { font-size:21px; line-height:1.15; margin-bottom:4px; }
+.P .tom { background:none; min-width:36px; height:auto; padding:0; color:var(--tom-hero); font-size:30px; font-weight:800; }
+
+/* ================= B: CARTAZ DA PIBSC ================= */
+.B { --fs:'Fraunces', serif; --f:'Public Sans', sans-serif;
+  --fundo:#F6EFD6; --sup:#FFFBEE; --texto:#0B3524; --suave:#4A5E50; --borda:#DCCFA6;
+  --verde:#0B4A32; --sobre-verde:#F6EFD6; --topo-suave:#B9D3C2; --verm:#B3202A; --sobre-verm:#FFFFFF; --tom:#B3202A; --pílula:#0B4A32; --sobre-pilula:#F6EFD6; --ouro:#8A6A16; }
+body[data-tema="escuro"] .B { --fundo:#05261A; --sup:#0A3524; --texto:#F3EAC9; --suave:#C2C9AE; --borda:#1E4A36;
+  --verde:#0E5A3C; --sobre-verde:#F3EAC9; --topo-suave:#A9CDB8; --verm:#FF8A80; --sobre-verm:#2A0606; --tom:#FF8A80; --pílula:#F3EAC9; --sobre-pilula:#05261A; --ouro:#E2BF63; }
+.B .celular { background:var(--fundo); color:var(--texto); font-family:var(--f); font-size:18px; line-height:1.5; }
+.B .topo { background:var(--verde); color:var(--sobre-verde); padding:20px 20px 26px; border-radius:0 0 28px 28px; }
+.B .topo-linha { display:flex; justify-content:space-between; align-items:center; }
+.B .marca { font-family:var(--fs); font-style:italic; font-weight:600; font-size:24px; letter-spacing:-0.01em; }
+.B .marca i { color:#E2BF63; font-style:italic; }
+.B .avatar { width:40px; height:40px; border-radius:50%; border:2px solid var(--topo-suave); display:grid; place-items:center; font-weight:700; font-size:15px; }
+.B .ola { font-family:var(--fs); font-weight:700; font-size:40px; line-height:1.05; letter-spacing:-0.02em; margin:18px 0 4px; font-variation-settings:'opsz' 144; }
+.B .ola-sub { margin:0; color:var(--topo-suave); font-size:17px; }
+.B h2 { font-family:var(--fs); font-size:24px; font-weight:700; margin:26px 20px 12px; letter-spacing:-0.01em; }
+.B .programa { margin:0 14px; background:var(--sup); border:1px solid var(--borda); border-radius:22px; padding:20px; }
+.B .programa h3 { font-family:var(--fs); font-size:30px; line-height:1.05; margin:0; font-weight:700; letter-spacing:-0.02em; }
+.B .data { margin:6px 0 0; color:var(--suave); }
+.B .pilulas { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.B .pilula { display:inline-flex; align-items:center; gap:8px; border-radius:999px; padding:6px 14px 6px 8px; background:var(--pílula); color:var(--sobre-pilula); font-weight:700; font-size:16px; }
+.B .pilula .ic { width:26px; height:26px; padding:4px; border-radius:50%; background:rgba(255,255,255,.16); }
+.B .pilula.clara { background:transparent; color:var(--texto); border:2px solid var(--pílula); }
+.B .pilula.clara .ic { background:transparent; padding:2px; }
+.B .ordem-culto { margin:18px 0 0; }
+.B .parte { font-family:var(--fs); font-style:italic; color:var(--suave); font-size:16px; margin:12px 0 2px; }
+.B .item { display:flex; align-items:baseline; gap:8px; padding:5px 0; }
+.B .item b { font-weight:600; }
+.B .pontos { flex:1; border-bottom:2px dotted var(--borda); transform:translateY(-5px); min-width:20px; }
+.B .item .tom { font-family:var(--fs); font-weight:800; font-size:24px; color:var(--tom); min-width:30px; text-align:right; }
+.B .acoes { display:flex; gap:10px; margin-top:18px; }
+.B .bt { flex:1; min-height:52px; border-radius:999px; border:2px solid transparent; font:inherit; font-weight:700; font-size:17px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.B .bt-prim { background:var(--pílula); color:var(--sobre-pilula); }
+.B .bt-sec { background:transparent; color:var(--texto); border-color:var(--pílula); }
+.B .bt[disabled] { opacity:.45; }
+.B .carimbo { margin:16px 14px 0; display:flex; gap:14px; align-items:center; padding:16px 18px; border-radius:22px; border:2px solid var(--verm); color:var(--texto); text-decoration:none; background:var(--sup); }
+.B .carimbo .n { font-family:var(--fs); font-weight:800; font-size:34px; color:var(--verm); line-height:1; }
+.B .carimbo span { flex:1; font-weight:600; line-height:1.3; }
+.B .carimbo small { display:block; font-weight:400; color:var(--suave); font-size:15px; }
+.B .proximos { margin:0 14px; }
+.B .prox { display:flex; gap:14px; align-items:center; padding:12px 4px; border-bottom:2px dotted var(--borda); }
+.B .prox .dia { font-family:var(--fs); font-weight:700; font-size:30px; width:46px; line-height:1; }
+.B .prox small { display:block; color:var(--suave); font-size:15px; }
+.B .abas { position:absolute; left:0; right:0; bottom:0; display:flex; background:var(--sup); border-top:1px solid var(--borda); padding:8px 4px 14px; }
+.B .abas a { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; font-weight:600; color:var(--suave); text-decoration:none; }
+.B .abas a[aria-current] { color:var(--texto); }
+.B .abas a[aria-current] svg { color:var(--verm); }
+/* Membros B */
+.B .topo h1 { font-family:var(--fs); font-size:40px; margin:14px 0 2px; font-weight:700; letter-spacing:-0.02em; }
+.B .cartao { margin:0 14px 12px; padding:18px; border-radius:22px; background:var(--sup); border:1px solid var(--borda); }
+.B .cartao h3 { font-family:var(--fs); font-size:24px; margin:0; font-weight:700; }
+.B .cartao .meta { margin:2px 0 0; color:var(--suave); font-size:15px; }
+.B fieldset { border:0; padding:0; margin:14px 0 0; }
+.B legend { font-weight:700; font-size:16px; margin-bottom:8px; }
+.B .chips { display:flex; flex-wrap:wrap; gap:8px; }
+.B .chips label { position:relative; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:999px; border:2px solid var(--pílula); font-weight:600; font-size:16px; cursor:pointer; }
+.B .chips input { position:absolute; opacity:0; }
+.B .chips label:has(input:checked) { background:var(--pílula); color:var(--sobre-pilula); }
+.B .chips label svg { width:18px; height:18px; display:none; }
+.B .chips label:has(input:checked) svg { display:block; }
+.B .cartao .bt { width:100%; margin-top:16px; }
+.B .dica { font-size:15px; color:var(--suave); margin:8px 0 0; text-align:center; }
+.B .rol { margin:0 14px; }
+.B .pessoa { display:flex; align-items:center; gap:12px; padding:12px 4px; border-bottom:2px dotted var(--borda); color:inherit; text-decoration:none; }
+.B .pessoa .txt { flex:1; }
+.B .pessoa b { font-weight:600; display:block; }
+.B .pessoa small { color:var(--suave); font-size:15px; }
+.B .ingresso { margin:0 14px; padding:20px; border-radius:22px; background:var(--verde); color:var(--sobre-verde); text-align:center; }
+.B .ingresso p { margin:0; color:var(--topo-suave); }
+.B .codigo { font-family:var(--fs); font-size:44px; font-weight:700; letter-spacing:.08em; margin:4px 0 14px; }
+.B .ingresso .bt-prim { width:100%; background:#F6EFD6; color:#0B4A32; }
+.B .ingresso .link-sec { display:block; margin-top:12px; color:var(--topo-suave); font-size:16px; text-underline-offset:.2em; }
+
+/* ================= C: O USUAL ================= */
+.C { --f:'Manrope', sans-serif;
+  --fundo:#F2F2F5; --sup:#FFFFFF; --texto:#111111; --suave:#5F6168; --sep:#DADADF; --prim:#0B7A52; --sobre-prim:#FFFFFF; --verm:#D42530; --sobre-verm:#FFFFFF; --tint:#E3F2EA; }
+body[data-tema="escuro"] .C { --fundo:#000000; --sup:#1C1C1E; --texto:#FFFFFF; --suave:#A1A1A8; --sep:#38383A; --prim:#34C98A; --sobre-prim:#00140A; --verm:#FF5560; --sobre-verm:#1A0002; --tint:#12301F; }
+.C .celular { background:var(--fundo); color:var(--texto); font-family:var(--f); font-size:18px; line-height:1.45; }
+.C .barra { display:flex; justify-content:space-between; align-items:center; padding:16px 20px 0; }
+.C .icone-app { width:34px; height:34px; border-radius:9px; background:var(--prim); color:var(--sobre-prim); display:grid; place-items:center; font-weight:800; font-size:18px; }
+.C .avatar { width:36px; height:36px; border-radius:50%; background:var(--sep); display:grid; place-items:center; font-weight:700; font-size:14px; }
+.C h1 { font-size:34px; font-weight:800; letter-spacing:-0.02em; margin:8px 20px 6px; }
+.C .secao { margin:20px 16px 6px; font-size:15px; font-weight:600; color:var(--suave); }
+.C .grupo { margin:0 16px; background:var(--sup); border-radius:14px; overflow:hidden; }
+.C .cel { display:flex; align-items:center; gap:12px; padding:12px 16px; min-height:52px; border-bottom:1px solid var(--sep); color:inherit; text-decoration:none; }
+.C .cel:last-child { border-bottom:0; }
+.C .cel .txt { flex:1; min-width:0; }
+.C .cel small { display:block; color:var(--suave); font-size:15px; }
+.C .cel .valor { color:var(--suave); font-weight:700; }
+.C .cel .chev { color:var(--suave); width:18px; height:18px; }
+.C .destaque { padding:16px; border-bottom:1px solid var(--sep); }
+.C .destaque b { font-size:22px; display:block; letter-spacing:-0.01em; }
+.C .destaque small { color:var(--suave); font-size:16px; }
+.C .etiqueta { display:inline-block; margin-top:8px; padding:3px 10px; border-radius:8px; background:var(--tint); color:var(--prim); font-weight:700; font-size:15px; }
+.C .tom { min-width:38px; padding:2px 8px; border-radius:8px; background:var(--tint); color:var(--prim); font-weight:800; text-align:center; }
+.C .acoes { display:flex; gap:10px; padding:14px 16px; }
+.C .bt { flex:1; min-height:50px; border-radius:12px; border:0; font:inherit; font-weight:700; font-size:17px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.C .bt-prim { background:var(--prim); color:var(--sobre-prim); }
+.C .bt-sec { background:var(--tint); color:var(--prim); }
+.C .bt[disabled] { opacity:.45; }
+.C .badge { min-width:28px; height:28px; padding:0 8px; border-radius:999px; background:var(--verm); color:var(--sobre-verm); display:grid; place-items:center; font-weight:800; font-size:15px; }
+.C .abas { position:absolute; left:0; right:0; bottom:0; display:flex; background:var(--sup); border-top:1px solid var(--sep); padding:8px 4px 16px; }
+.C .abas a { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; font-weight:600; color:var(--suave); text-decoration:none; }
+.C .abas a[aria-current] { color:var(--prim); }
+/* Membros C */
+.C .pend { padding:16px; border-bottom:1px solid var(--sep); }
+.C .pend:last-child { border-bottom:0; }
+.C .pend b { font-size:20px; display:block; }
+.C .pend .meta { color:var(--suave); font-size:15px; margin:0; }
+.C fieldset { border:0; padding:0; margin:12px 0 0; }
+.C legend { font-weight:700; font-size:16px; margin-bottom:6px; }
+.C .chips { display:flex; flex-wrap:wrap; gap:8px; }
+.C .chips label { position:relative; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border-radius:10px; background:var(--fundo); font-weight:600; font-size:16px; cursor:pointer; }
+.C .chips input { position:absolute; opacity:0; }
+.C .chips label:has(input:checked) { background:var(--prim); color:var(--sobre-prim); }
+.C .chips label svg { width:18px; height:18px; display:none; }
+.C .chips label:has(input:checked) svg { display:block; }
+.C .pend .bt { width:100%; margin-top:14px; }
+.C .dica { font-size:15px; color:var(--suave); margin:8px 0 0; text-align:center; }
+.C .ini { width:40px; height:40px; border-radius:50%; background:var(--tint); color:var(--prim); display:grid; place-items:center; font-weight:800; font-size:15px; flex:none; }
+.C .codigo { font-size:30px; font-weight:800; letter-spacing:.08em; }
+</style>
+</head>
+<body data-tema="claro">
+
+<div class="pg-topo">
+  <h1>Hallel: 3 direções</h1>
+  <nav aria-label="Direções">
+    <a href="#P">Palco ajustado</a><a href="#A">A · Palco</a><a href="#B">B · Cartaz</a><a href="#C">C · O usual</a>
+  </nav>
+  <nav aria-label="Tema">
+    <button type="button" data-tema-botao="claro" aria-pressed="true">Claro</button>
+    <button type="button" data-tema-botao="escuro" aria-pressed="false">Escuro</button>
+  </nav>
+</div>
+<p class="aviso-pg">Nomes, músicas e escalas são ilustrativos. As escalas ainda não existem no app e aparecem aqui para mostrar como o Início vai ficar. As abas Escalas, Músicas e Perfil também são previsões. As telas rolam dentro do celular, e as funções em Membros podem ser marcadas.</p>
+
+<section class="direcao A P" id="P">
+  <header>
+    <h2>Palco ajustado</h2>
+    <p class="tese">É o Palco original com duas mudanças: o horário e o título dividem o topo do cartão meio a meio, e o tom de cada música aparece só como letra, num vermelho vivo.</p>
+    <ul class="ficha">
+      <li>A letra continua a Bricolage Grotesque, e a barra de abas continua como antes.</li>
+      <li>Vermelho do tom: #FF4545, a cruz da igreja um pouco mais clara para ser lida sobre o verde. O verde do cartão ficou um tom mais fundo para o vermelho saltar.</li>
+      <li>As três direções originais continuam abaixo, para comparar.</li>
+    </ul>
+  </header>
+  <div class="telas" data-dir="P"></div>
+</section>
+
+<section class="direcao A" id="A">
+  <header>
+    <h2>A · Palco</h2>
+    <p class="tese">Como a folha do roteiro colada no chão do palco: o horário em tamanho grande e o tom de cada música em vermelho, fácil de ler de longe.</p>
+    <ul class="ficha">
+      <li>Verde da igreja em bloco forte, vermelho da cruz só no tom e no que pede atenção, creme no modo claro.</li>
+      <li>Letra Bricolage Grotesque, larga e com personalidade, na linha de Spotify e Moises.</li>
+      <li>Risco: no modo escuro fica com cara de app de música, e o modo claro precisa de cuidado para manter a energia.</li>
+    </ul>
+  </header>
+  <div class="telas" data-dir="A"></div>
+</section>
+
+<section class="direcao B" id="B">
+  <header>
+    <h2>B · Cartaz da PIBSC</h2>
+    <p class="tese">Como os cartazes da igreja no Instagram: fundo creme, faixa verde, títulos com serifa e a ordem do culto impressa como um programa.</p>
+    <ul class="ficha">
+      <li>Verde profundo, creme e vermelho; dourado no modo escuro. É a direção mais próxima da identidade da PIBSC.</li>
+      <li>Letra Fraunces (serifada) nos títulos e Public Sans no texto. Os pontilhados ligam cada música ao seu tom, como num programa de culto.</li>
+      <li>Risco: é a mais calorosa das três, mas pode parecer menos "app moderno" do que você pediu.</li>
+    </ul>
+  </header>
+  <div class="telas" data-dir="B"></div>
+</section>
+
+<section class="direcao C" id="C">
+  <header>
+    <h2>C · O usual</h2>
+    <p class="tese">Como os apps nativos do iPhone e o Asaph: listas agrupadas, fundo neutro e uma cor só, o verde da igreja.</p>
+    <ul class="ficha">
+      <li>Branco e cinza no claro, preto no escuro; verde nos botões e vermelho só nos avisos.</li>
+      <li>Letra Manrope. É familiar: qualquer pessoa sabe onde tocar.</li>
+      <li>Risco: é a mais segura e a menos marcante, e a identidade da igreja quase não aparece.</li>
+    </ul>
+  </header>
+  <div class="telas" data-dir="C"></div>
+</section>
+
+<script>
+const ICONES = {
+  inicio: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  escalas: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  musicas: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  membros: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  chev: '<path d="m9 18 6-6-6-6"/>',
+  troca: '<path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/>',
+  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  violao: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/>',
+  compartilhar: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n]}</svg>`;
+
+const ESCALA = {
+  titulo: 'Cantata de Natal', dia: 'Domingo, 20 de dezembro', diaCurto: 'Dom, 20 dez', hora: '18h30', funcao: 'Violão',
+  roteiro: [
+    { parte: 'Prelúdio', nome: 'Noite de Paz', tom: 'G' },
+    { parte: 'Cânticos', nome: 'Ó Vinde, Fiéis', tom: 'A' },
+    { parte: 'Cânticos', nome: 'Cantai que o Salvador Chegou', tom: 'D' },
+    { parte: 'Cânticos', nome: 'Felicidade no Serviço', tom: 'E' },
+    { parte: 'Poslúdio', nome: 'Glória a Deus nas Alturas', tom: 'C' },
+  ],
+};
+const DEPOIS = [
+  { d: '27', m: 'dez', s: 'Dom', hora: '9h', funcao: 'Violão' },
+  { d: '27', m: 'dez', s: 'Dom', hora: '18h30', funcao: 'Vocal' },
+  { d: '03', m: 'jan', s: 'Dom', hora: '18h30', funcao: 'Violão' },
+];
+const FUNCOES = ['Vocal', 'Violão', 'Teclado', 'Guitarra', 'Baixo', 'Bateria'];
+const PENDENTES = [
+  { nome: 'Ana Beatriz Souza', email: 'ana.souza@email.com', nasc: '14/03/2001', marcadas: ['Vocal'] },
+  { nome: 'Sérgio Almeida', email: 'sergio.almeida@email.com', nasc: '02/09/1958', marcadas: [] },
+];
+const ATIVOS = [
+  { nome: 'Débora Lima', f: 'Vocal' },
+  { nome: 'Lucas Pereira', f: 'Bateria' },
+  { nome: 'Marta Oliveira', f: 'Teclado, Vocal' },
+  { nome: 'Matheus Arcanjo', f: 'Violão, Vocal' },
+  { nome: 'Rafael Nunes', f: 'Baixo' },
+  { nome: 'Tiago Ramos', f: 'Guitarra' },
+];
+const CODIGO = '7K2Q9M';
+const iniciais = (n) => n.split(' ').filter(Boolean).map((p) => p[0]).slice(0, 2).join('');
+const primeiro = (n) => n.split(' ')[0];
+
+function abas(atual) {
+  const itens = [['inicio', 'Início'], ['escalas', 'Escalas'], ['musicas', 'Músicas'], ['membros', 'Membros'], ['perfil', 'Perfil']];
+  return `<nav class="abas" aria-label="Navegação">${itens.map(([k, r]) =>
+    `<a href="#" ${k === atual ? 'aria-current="page"' : ''}>${ic(k)}${r}</a>`).join('')}</nav>`;
+}
+function chips(dir, p) {
+  return `<fieldset><legend>Funções de ${primeiro(p.nome)}</legend><div class="chips">${FUNCOES.map((f) =>
+    `<label><input type="checkbox" ${p.marcadas.includes(f) ? 'checked' : ''}>${ic('check')}${f}</label>`).join('')}</div></fieldset>`;
+}
+function aprovar(p) {
+  const ok = p.marcadas.length > 0;
+  return `<button class="bt bt-prim" ${ok ? '' : 'disabled'}>Aprovar ${primeiro(p.nome)}</button>${ok ? '' : '<p class="dica">Marque ao menos uma função para aprovar.</p>'}`;
+}
+function tela(rotulo, miolo) {
+  return `<figure class="tela"><figcaption>${rotulo}</figcaption><div class="celular"><div class="rolagem">${miolo}</div></div></figure>`;
+}
+function comAbas(rotulo, miolo, aba) {
+  return `<figure class="tela"><figcaption>${rotulo}</figcaption><div class="celular"><div class="rolagem">${miolo}</div>${abas(aba)}</div></figure>`;
+}
+
+/* ---------- A ---------- */
+const marcaA = `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="12" width="5" height="12" rx="2.5" fill="var(--prim)"/><rect x="10.5" y="6" width="5" height="18" rx="2.5" fill="var(--prim)"/><rect x="19" y="2" width="5" height="22" rx="2.5" fill="var(--verm)"/></svg>`;
+const inicioA = `
+  <div class="barra"><span class="marca">${marcaA}Hallel</span><span class="avatar">MA</span></div>
+  <p class="ola">Olá, Matheus</p>
+  <h2>Sua próxima escala</h2>
+  <article class="hero" aria-label="Próxima escala">
+    <div class="hero-topo"><span class="hora">${ESCALA.hora}</span><span class="quando"><strong>${ESCALA.titulo}</strong>${ESCALA.diaCurto}</span></div>
+    <span class="funcao-chip">${ic('violao')}Você: ${ESCALA.funcao}</span>
+    <ol class="setlist">${ESCALA.roteiro.map((m, i) => `<li><span class="ordem">${i + 1}</span><span class="musica"><b>${m.nome}</b><small>${m.parte}</small></span><span class="tom" aria-label="Tom ${m.tom}">${m.tom}</span></li>`).join('')}</ol>
+    <div class="acoes"><button class="bt bt-prim">${ic('check')}Confirmar</button><button class="bt bt-sec">${ic('troca')}Pedir troca</button></div>
+  </article>
+  <a class="atalho" href="#"><span class="badge">2</span><span>Pessoas esperando aprovação<small>Ana Beatriz e Sérgio</small></span>${ic('chev')}</a>
+  <h2>Depois</h2>
+  ${DEPOIS.map((e) => `<div class="linha"><span class="dia"><small>${e.s}</small><b>${e.d}</b><small>${e.m}</small></span><span class="txt">Culto das ${e.hora}<small>${e.funcao}</small></span>${ic('chev')}</div>`).join('')}`;
+const membrosA = `
+  <h1 class="titulo">Membros</h1>
+  <p class="resumo">6 ativos · 2 esperando aprovação</p>
+  <h2>Esperando aprovação</h2>
+  ${PENDENTES.map((p) => `<article class="cartao"><h3>${p.nome}</h3><p class="meta">${p.email}<br>Nascimento: ${p.nasc}</p>${chips('A', p)}${aprovar(p)}</article>`).join('')}
+  <h2>Ativos</h2>
+  ${ATIVOS.map((a) => `<a class="pessoa" href="#"><span class="ini">${iniciais(a.nome)}</span><span class="txt"><b>${a.nome}</b><small>${a.f}</small></span>${ic('chev')}</a>`).join('')}
+  <h2>Convite</h2>
+  <div class="convite"><p style="margin:0">Código do ministério</p><div class="codigo">${CODIGO}</div><button class="bt bt-prim">${ic('compartilhar')}Compartilhar convite</button><a class="link-sec" href="#">Gerar novo código</a></div>`;
+
+/* ---------- B ---------- */
+const inicioB = `
+  <header class="topo">
+    <div class="topo-linha"><span class="marca">Hall<i>e</i>l</span><span class="avatar">MA</span></div>
+    <p class="ola">Olá, Matheus</p>
+    <p class="ola-sub">Louvor da PIBSC</p>
+  </header>
+  <h2>Sua próxima escala</h2>
+  <article class="programa">
+    <h3>${ESCALA.titulo}</h3>
+    <p class="data">${ESCALA.dia}</p>
+    <div class="pilulas"><span class="pilula">${ic('relogio')}${ESCALA.hora}</span><span class="pilula clara">${ic('violao')}${ESCALA.funcao}</span></div>
+    <div class="ordem-culto">${ESCALA.roteiro.map((m, i, l) => `${i === 0 || l[i - 1].parte !== m.parte ? `<p class="parte">${m.parte}</p>` : ''}<div class="item"><b>${m.nome}</b><span class="pontos"></span><span class="tom" aria-label="Tom ${m.tom}">${m.tom}</span></div>`).join('')}</div>
+    <div class="acoes"><button class="bt bt-prim">${ic('check')}Confirmar</button><button class="bt bt-sec">${ic('troca')}Pedir troca</button></div>
+  </article>
+  <a class="carimbo" href="#"><span class="n">2</span><span>Pessoas esperando aprovação<small>Ana Beatriz e Sérgio</small></span>${ic('chev')}</a>
+  <h2>Depois</h2>
+  <div class="proximos">${DEPOIS.map((e) => `<div class="prox"><span class="dia">${e.d}</span><span style="flex:1">${e.s}, ${e.d} de ${e.m} · ${e.hora}<small>${e.funcao}</small></span>${ic('chev')}</div>`).join('')}</div>`;
+const membrosB = `
+  <header class="topo"><div class="topo-linha"><span class="marca">Hall<i>e</i>l</span><span class="avatar">MA</span></div><h1>Membros</h1><p class="ola-sub">6 ativos · 2 esperando aprovação</p></header>
+  <h2>Esperando aprovação</h2>
+  ${PENDENTES.map((p) => `<article class="cartao"><h3>${p.nome}</h3><p class="meta">${p.email}<br>Nascimento: ${p.nasc}</p>${chips('B', p)}${aprovar(p)}</article>`).join('')}
+  <h2>Ativos</h2>
+  <div class="rol">${ATIVOS.map((a) => `<a class="pessoa" href="#"><span class="txt"><b>${a.nome}</b><small>${a.f}</small></span>${ic('chev')}</a>`).join('')}</div>
+  <h2>Convite</h2>
+  <div class="ingresso"><p>Código do ministério</p><div class="codigo">${CODIGO}</div><button class="bt bt-prim">${ic('compartilhar')}Compartilhar convite</button><a class="link-sec" href="#">Gerar novo código</a></div>`;
+
+/* ---------- C ---------- */
+const inicioC = `
+  <div class="barra"><span class="icone-app">H</span><span class="avatar">MA</span></div>
+  <h1>Olá, Matheus</h1>
+  <p class="secao">Sua próxima escala</p>
+  <div class="grupo">
+    <div class="destaque"><b>${ESCALA.titulo}</b><small>${ESCALA.dia} · ${ESCALA.hora}</small><br><span class="etiqueta">Você: ${ESCALA.funcao}</span></div>
+    ${ESCALA.roteiro.map((m) => `<div class="cel"><span class="txt">${m.nome}<small>${m.parte}</small></span><span class="tom" aria-label="Tom ${m.tom}">${m.tom}</span></div>`).join('')}
+    <div class="acoes"><button class="bt bt-prim">Confirmar</button><button class="bt bt-sec">Pedir troca</button></div>
+  </div>
+  <p class="secao">Liderança</p>
+  <div class="grupo"><a class="cel" href="#"><span class="txt">Esperando aprovação<small>Ana Beatriz e Sérgio</small></span><span class="badge">2</span>${ic('chev', 'chev')}</a></div>
+  <p class="secao">Depois</p>
+  <div class="grupo">${DEPOIS.map((e) => `<div class="cel"><span class="txt">${e.s}, ${e.d} de ${e.m} · ${e.hora}<small>${e.funcao}</small></span>${ic('chev', 'chev')}</div>`).join('')}</div>`;
+const membrosC = `
+  <div class="barra"><span class="icone-app">H</span><span class="avatar">MA</span></div>
+  <h1>Membros</h1>
+  <p class="secao">Esperando aprovação · 2</p>
+  <div class="grupo">${PENDENTES.map((p) => `<div class="pend"><b>${p.nome}</b><p class="meta">${p.email} · ${p.nasc}</p>${chips('C', p)}${aprovar(p)}</div>`).join('')}</div>
+  <p class="secao">Ativos · 6</p>
+  <div class="grupo">${ATIVOS.map((a) => `<a class="cel" href="#"><span class="ini">${iniciais(a.nome)}</span><span class="txt">${a.nome}<small>${a.f}</small></span>${ic('chev', 'chev')}</a>`).join('')}</div>
+  <p class="secao">Convite</p>
+  <div class="grupo"><div class="cel"><span class="txt">Código do ministério<small>Quem entrar fica esperando sua aprovação</small></span><span class="codigo">${CODIGO}</span></div>
+  <div class="acoes"><button class="bt bt-prim">${ic('compartilhar')}Compartilhar</button><button class="bt bt-sec">Novo código</button></div></div>`;
+
+const TELAS = { P: [inicioA, membrosA], A: [inicioA, membrosA], B: [inicioB, membrosB], C: [inicioC, membrosC] };
+for (const [d, [ini, mem]] of Object.entries(TELAS)) {
+  document.querySelector(`[data-dir="${d}"]`).innerHTML = comAbas('Início (líder)', ini, 'inicio') + comAbas('Membros', mem, 'membros');
+}
+
+function tema(t) {
+  document.body.dataset.tema = t;
+  document.querySelectorAll('[data-tema-botao]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.temaBotao === t)));
+  try { localStorage.setItem('hallel-tema', t); } catch {}
+}
+document.querySelectorAll('[data-tema-botao]').forEach((b) => b.addEventListener('click', () => tema(b.dataset.temaBotao)));
+try { const t = localStorage.getItem('hallel-tema'); if (t) tema(t); } catch {}
+document.addEventListener('click', (e) => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+</script>
+</body>
+</html>

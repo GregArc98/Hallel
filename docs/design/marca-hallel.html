@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hallel: marca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Outfit:wght@500..800&family=Roboto+Flex:opsz,wght@8..144,400..600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9ece9; color: #1c1c1c; font: 16px/1.5 system-ui, sans-serif; }
+.topo { max-width: 1200px; margin: 0 auto; padding: 24px 16px 0; }
+.topo h1 { margin: 0 0 4px; font-size: 22px; }
+.topo p { margin: 0; color: #555; max-width: 760px; }
+.opcao { max-width: 1200px; margin: 0 auto; padding: 28px 16px; border-bottom: 1px solid #cfd4cf; }
+.opcao h2 { margin: 0 0 4px; font-size: 20px; }
+.opcao .tese { margin: 0 0 18px; color: #444; max-width: 760px; }
+.linha { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.quadro { width: 360px; height: 220px; border-radius: 20px; background: #04422c; display: grid; place-items: center; }
+.quadro.claro { background: #f6fbf5; border: 1px solid #d5dcd6; }
+.icones { display: flex; gap: 16px; align-items: flex-end; }
+.icone-app { width: 96px; height: 96px; border-radius: 22px; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.legenda { font-size: 13px; color: #666; text-align: center; margin-top: 6px; }
+
+/* Celular com a tela Entrar */
+.cel { width: 360px; height: 740px; border-radius: 32px; border: 7px solid #0a0a0a; overflow: hidden; display: flex; flex-direction: column;
+  background: #04422c; font-family: 'Roboto Flex', Roboto, sans-serif; }
+.cel .topo-verde { flex: 0 0 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; color: #fff; position: relative; overflow: hidden; }
+.cel .sub { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+.cel .painel { flex: 1; background: #f6fbf5; border-radius: 28px 28px 0 0; padding: 28px 20px; color: #181d1a; }
+.cel .painel h3 { margin: 0 0 20px; font-size: 24px; font-weight: 500; text-align: center; }
+.cel .rot { font-size: 15px; font-weight: 500; color: #3e4942; margin-bottom: 6px; }
+.cel .campo { height: 54px; border: 1px solid #6e7a72; border-radius: 8px; margin-bottom: 16px; }
+.cel .bt { height: 50px; border-radius: 25px; background: #005c3d; color: #fff; display: grid; place-items: center; font-weight: 500; font-size: 17px; margin-top: 6px; }
+.cel .links { text-align: center; color: #005c3d; font-weight: 500; font-size: 16px; margin-top: 18px; line-height: 2.2; }
+
+/* Ondas sutis do fundo (só na opção B) */
+.ondas { position: absolute; inset: auto 0 -10px 0; opacity: .14; }
+
+/* Marca A: serifada */
+.marca-a { font-family: 'Fraunces', serif; font-weight: 600; font-variation-settings: 'opsz' 144; letter-spacing: -0.01em; color: #fff; line-height: 1; }
+/* Marca B: "ll" viram barras de equalizador */
+.marca-b { display: inline-flex; align-items: baseline; font-family: 'Outfit', sans-serif; font-weight: 700; letter-spacing: -0.04em; color: #fff; line-height: 1; }
+.marca-b .barra { display: inline-block; width: .13em; border-radius: .07em; background: currentColor; margin: 0 .035em; }
+.marca-b .barra.v { background: #ff4545; }
+/* Marca C: monograma */
+.marca-c { display: inline-flex; align-items: center; gap: .32em; font-family: 'Outfit', sans-serif; font-weight: 600; color: #fff; letter-spacing: -0.02em; line-height: 1; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1>Hallel: três propostas de marca</h1>
+  <p>Cada proposta aparece de três jeitos: no verde-escuro da igreja, no fundo claro, como ícone do app no celular, e aplicada na tela Entrar. A tela Entrar também mudou. A marca fica grande no topo verde, o subtítulo "Louvor PIBSC" fica discreto, e o título "Entrar" desceu para o painel. Saiu o verde-menta.</p>
+</header>
+
+<section class="opcao">
+  <h2>A · Serifada</h2>
+  <p class="tese">"Hallel" escrito numa serifada de desenho caloroso (Fraunces). Lembra capa de hinário e cartaz da igreja, mas com acabamento atual. É a mais sóbria das três.</p>
+  <div class="linha">
+    <div class="quadro"><span class="marca-a" style="font-size:72px">Hallel</span></div>
+    <div class="quadro claro"><span class="marca-a" style="font-size:72px;color:#04422c">Hallel</span></div>
+    <div><div class="icones">
+      <div class="icone-app" style="background:#04422c"><span class="marca-a" style="font-size:58px">H</span></div>
+      <div class="icone-app" style="background:#f6fbf5;width:64px;height:64px;border-radius:15px"><span class="marca-a" style="font-size:38px;color:#04422c">H</span></div>
+    </div><div class="legenda">ícone do app</div></div>
+    <div class="cel">
+      <div class="topo-verde"><span class="marca-a" style="font-size:64px">Hallel</span><span class="sub">Louvor PIBSC</span></div>
+      <div class="painel"><h3>Entrar</h3><div class="rot">E-mail</div><div class="campo"></div><div class="rot">Senha</div><div class="campo"></div><div class="bt">Entrar</div><div class="links">Esqueci minha senha<br>Criar conta</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="opcao">
+  <h2>B · Equalizador</h2>
+  <p class="tese">"hallel" em minúsculas, numa letra geométrica (Outfit). Os dois pares de "l" viram barras de volume, como num equalizador, e uma delas é vermelha como o tom das músicas. É a mais moderna, na linha de Spotify e Moises, e ninguém confunde com outro app.</p>
+  <div class="linha">
+    <div class="quadro"><span class="marca-b" style="font-size:76px" data-b>hallel</span></div>
+    <div class="quadro claro"><span class="marca-b" style="font-size:76px;color:#04422c" data-b>hallel</span></div>
+    <div><div class="icones">
+      <div class="icone-app" style="background:#04422c"><span class="marca-b" style="font-size:64px" data-b-icone></span></div>
+      <div class="icone-app" style="background:#f6fbf5;width:64px;height:64px;border-radius:15px"><span class="marca-b" style="font-size:42px;color:#04422c" data-b-icone></span></div>
+    </div><div class="legenda">ícone do app</div></div>
+    <div class="cel">
+      <div class="topo-verde">
+        <svg class="ondas" viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C60 30 120 110 180 70 S300 30 360 70 V120 H0Z" fill="#fff"/><path d="M0 90 C70 60 130 120 200 90 S310 60 360 90 V120 H0Z" fill="#fff"/></svg>
+        <span class="marca-b" style="font-size:68px" data-b>hallel</span><span class="sub">Louvor PIBSC</span></div>
+      <div class="painel"><h3>Entrar</h3><div class="rot">E-mail</div><div class="campo"></div><div class="rot">Senha</div><div class="campo"></div><div class="bt">Entrar</div><div class="links">Esqueci minha senha<br>Criar conta</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="opcao">
+  <h2>C · Monograma</h2>
+  <p class="tese">Um "H" desenhado: duas hastes, como duas mãos levantadas em louvor, ligadas por uma onda de som. Vem acompanhado do nome escrito ao lado. É a que funciona melhor como ícone pequeno, e o símbolo pode aparecer sozinho no app.</p>
+  <div class="linha">
+    <div class="quadro"><span class="marca-c" style="font-size:56px"><svg width="68" height="68" viewBox="0 0 64 64" aria-hidden="true" data-c></svg>Hallel</span></div>
+    <div class="quadro claro"><span class="marca-c" style="font-size:56px;color:#04422c"><svg width="68" height="68" viewBox="0 0 64 64" aria-hidden="true" data-c="escuro"></svg>Hallel</span></div>
+    <div><div class="icones">
+      <div class="icone-app" style="background:#04422c"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" data-c></svg></div>
+      <div class="icone-app" style="background:#f6fbf5;width:64px;height:64px;border-radius:15px"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" data-c="escuro"></svg></div>
+    </div><div class="legenda">ícone do app</div></div>
+    <div class="cel">
+      <div class="topo-verde"><svg width="84" height="84" viewBox="0 0 64 64" aria-hidden="true" data-c></svg><span class="marca-c" style="font-size:40px">Hallel</span><span class="sub" style="margin-top:-6px">Louvor PIBSC</span></div>
+      <div class="painel"><h3>Entrar</h3><div class="rot">E-mail</div><div class="campo"></div><div class="rot">Senha</div><div class="campo"></div><div class="bt">Entrar</div><div class="links">Esqueci minha senha<br>Criar conta</div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+// B: "ha" + barras + "e" + barras. As barras sobem como um equalizador; a última é vermelha.
+const barras = (alturas, vermelha) => alturas.map((h, i) => `<span class="barra${i === vermelha ? " v" : ""}" style="height:${h}em"></span>`).join("");
+document.querySelectorAll("[data-b]").forEach((el) => {
+  el.innerHTML = `ha${barras([0.62, 0.74], -1)}e${barras([0.68, 0.8], 1)}`;
+});
+document.querySelectorAll("[data-b-icone]").forEach((el) => {
+  el.innerHTML = barras([0.42, 0.62, 0.5, 0.74], 3);
+  el.style.alignItems = "flex-end";
+});
+// C: duas hastes arredondadas + onda no meio (o vermelho marca a onda).
+const monograma = (cor) => `
+  <rect x="12" y="8" width="10" height="48" rx="5" fill="${cor}"/>
+  <rect x="42" y="8" width="10" height="48" rx="5" fill="${cor}"/>
+  <path d="M17 34 C24 24, 28 24, 32 32 S40 40, 47 30" fill="none" stroke="#ff4545" stroke-width="6" stroke-linecap="round"/>`;
+document.querySelectorAll("[data-c]").forEach((el) => {
+  el.innerHTML = monograma(el.dataset.c === "escuro" ? "#04422c" : "#ffffff");
+});
+</script>
+</body>
+</html>
