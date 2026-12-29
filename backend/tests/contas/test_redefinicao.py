@@ -114,3 +114,36 @@ def test_gerar_token_guarda_so_hash_e_validade_por_origem(db):
 def test_url_redefinicao():
     url = servico.url_redefinicao("abc")
     assert url.endswith("/redefinir-senha?token=abc")
+
+
+def test_redefinir_senha_libera_o_bloqueio_de_login(client, mailer):
+    cadastro(client, email="ana@x.com")
+    for _ in range(servico.MAX_FALHAS):
+        login(client, "ana@x.com", "errada123")
+    assert login(client, "ana@x.com", "louvor123").status_code == 429
+    token = pedir_link(client, mailer)
+    resposta = client.post(
+        "/api/auth/redefinir-senha", json={"token": token, "senha": "novaSenha9"}
+    )
+    assert resposta.status_code == 204
+    assert login(client, "ana@x.com", "novaSenha9").status_code == 200
+
+
+def test_esqueci_senha_manda_no_maximo_3_emails_por_hora(client, mailer, monkeypatch):
+    cadastro(client, email="ana@x.com")
+    for _ in range(servico.MAX_EMAILS_SENHA_POR_HORA + 2):
+        resposta = client.post("/api/auth/esqueci-senha", json={"email": "ana@x.com"})
+        assert resposta.status_code == 202
+    assert len(mailer.enviados) == servico.MAX_EMAILS_SENHA_POR_HORA
+    base = relogio.agora()
+    monkeypatch.setattr(relogio, "agora", lambda: base + timedelta(minutes=61))
+    client.post("/api/auth/esqueci-senha", json={"email": "ana@x.com"})
+    assert len(mailer.enviados) == servico.MAX_EMAILS_SENHA_POR_HORA + 1
+
+
+def test_esqueci_senha_respeita_o_teto_diario_geral(client, mailer, monkeypatch):
+    monkeypatch.setattr(servico, "MAX_EMAILS_SENHA_POR_DIA", 2)
+    for nome in ("ana", "bia", "caio"):
+        cadastro(client, email=f"{nome}@x.com")
+        client.post("/api/auth/esqueci-senha", json={"email": f"{nome}@x.com"})
+    assert [para for para, _, _ in mailer.enviados] == ["ana@x.com", "bia@x.com"]

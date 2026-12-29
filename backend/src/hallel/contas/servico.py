@@ -23,6 +23,10 @@ DURACAO_SESSAO = timedelta(days=180)
 JANELA_TENTATIVAS = timedelta(minutes=15)
 MAX_FALHAS = 5
 VALIDADE_TOKEN_SENHA = {"email": timedelta(minutes=60), "lider": timedelta(hours=24)}
+# Limites do "Esqueci a senha": por pessoa (contra encher a caixa de alguém) e no total do dia
+# (a conta do Gmail tem cota diária; esgotá-la derrubaria a recuperação de senha de todos).
+MAX_EMAILS_SENHA_POR_HORA = 3
+MAX_EMAILS_SENHA_POR_DIA = 200
 
 
 class EmailJaCadastrado(Exception):
@@ -175,9 +179,33 @@ def montar_email_redefinicao(token: str) -> tuple[str, str]:
     return "Hallel: redefinir sua senha", texto
 
 
+def _limite_de_emails_atingido(db: Session, pessoa: Pessoa) -> bool:
+    # Os links por e-mail valem 60 min, então "criado há menos de X" equivale a
+    # "expira depois de agora + 60 min - X". Assim não é preciso guardar a data de criação.
+    validade = VALIDADE_TOKEN_SENHA["email"]
+    agora = relogio.agora()
+
+    def emails_desde(janela: timedelta, *filtros) -> int:
+        return db.scalar(
+            select(func.count())
+            .select_from(TokenSenha)
+            .where(
+                TokenSenha.origem == "email",
+                TokenSenha.expira_em > agora + validade - janela,
+                *filtros,
+            )
+        )
+
+    return (
+        emails_desde(timedelta(hours=1), TokenSenha.pessoa_id == pessoa.id)
+        >= MAX_EMAILS_SENHA_POR_HORA
+        or emails_desde(timedelta(days=1)) >= MAX_EMAILS_SENHA_POR_DIA
+    )
+
+
 def solicitar_redefinicao(db: Session, mailer: Mailer, email: str) -> None:
     pessoa = db.scalar(select(Pessoa).where(Pessoa.email == normalizar_email(email)))
-    if pessoa is None:
+    if pessoa is None or _limite_de_emails_atingido(db, pessoa):
         return
     token, _ = gerar_token_senha(db, pessoa, "email")
     assunto, texto = montar_email_redefinicao(token)
@@ -195,4 +223,10 @@ def redefinir_senha(db: Session, token: str, nova_senha: str) -> None:
     pessoa = db.get(Pessoa, registro.pessoa_id)
     pessoa.senha_hash = hash_senha(nova_senha)
     db.execute(delete(Sessao).where(Sessao.pessoa_id == pessoa.id))
+    # Quem trocou a senha provou ser dono da conta: as falhas antigas não podem mais bloquear.
+    db.execute(
+        delete(TentativaLogin).where(
+            TentativaLogin.email == pessoa.email, TentativaLogin.sucesso.is_(False)
+        )
+    )
     db.commit()

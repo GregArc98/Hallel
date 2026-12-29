@@ -51,6 +51,25 @@ def test_validacoes_cadastro_422(client):
     assert cadastro(client, nome=" A ").status_code == 422
 
 
+def test_erro_de_validacao_diz_qual_campo_corrigir(client):
+    amanha = (relogio.agora() + timedelta(days=2)).date().isoformat()
+    casos = {
+        "Confira a data de nascimento.": cadastro(client, nascimento=amanha),
+        "Confira o e-mail digitado.": cadastro(client, email="ana@x"),
+        "Escreva o seu nome (pelo menos 2 letras).": cadastro(client, nome="A"),
+        "A senha precisa ter pelo menos 8 caracteres.": cadastro(client, senha="1234567"),
+    }
+    for mensagem, resposta in casos.items():
+        assert resposta.status_code == 422
+        assert resposta.json() == {"detail": mensagem}
+
+
+def test_corpo_invalido_tem_mensagem_generica_em_texto(client):
+    resposta = client.post("/api/auth/login", content=b"isso nao e json")
+    assert resposta.status_code == 422
+    assert resposta.json() == {"detail": "Confira os dados e tente de novo."}
+
+
 def test_login_errado_401_mensagem_generica(client):
     cadastro(client)
     a = login(client, "naoexiste@x.com", "louvor123")

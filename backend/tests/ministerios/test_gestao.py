@@ -266,3 +266,9 @@ def test_listar_funcoes_lider_membro_e_estranho(
 def test_pendente_nao_lista_funcoes(client_lider, fabrica_client, ministerio):
     c = _pendente(fabrica_client, ministerio)
     assert c.get(_url(ministerio, "/funcoes")).status_code == 403
+
+
+def test_nome_de_funcao_vazio_diz_o_que_corrigir(client_lider, ministerio):
+    resposta = client_lider.post(_url(ministerio, "/funcoes"), json={"nome": "  "})
+    assert resposta.status_code == 422
+    assert resposta.json() == {"detail": "Escreva o nome da função (até 60 letras)."}
