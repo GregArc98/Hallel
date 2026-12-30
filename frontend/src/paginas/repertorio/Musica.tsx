@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { transporTom } from "../../cifra/acordes";
 import { ApiErro } from "../../api/cliente";
-import { obterMusica, type Musica as DadosMusica } from "../../api/repertorio";
+import { excluirMusica, obterMusica, type Musica as DadosMusica } from "../../api/repertorio";
 import { Aviso } from "../../componentes/Aviso";
+import { Dialogo } from "../../componentes/Dialogo";
 import { Casca } from "../../componentes/Casca";
 import { Cifra } from "../../componentes/cifra/Cifra";
 import { ControleTom } from "../../componentes/cifra/ControleTom";
@@ -37,6 +38,9 @@ function TelaMusica({ id }: { id: number }) {
   const [erro, setErro] = useState<string | null>(null);
   const [semitons, setSemitons] = useState(0);
   const [aba, setAba] = useState<Aba>(abaSalva);
+  const navigate = useNavigate();
+  const [excluindo, setExcluindo] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
 
   useEffect(() => {
     if (!valido) return;
@@ -58,6 +62,18 @@ function TelaMusica({ id }: { id: number }) {
     }
   }
 
+  async function excluir() {
+    setOcupado(true);
+    try {
+      await excluirMusica(id);
+      navigate("/repertorio");
+    } catch (f) {
+      setExcluindo(false);
+      setOcupado(false);
+      setErro(f instanceof ApiErro ? f.detalhe : "Algo deu errado. Tente de novo.");
+    }
+  }
+
   if (!musica) {
     return (
       <Casca titulo="Música" voltar="/repertorio">
@@ -71,14 +87,15 @@ function TelaMusica({ id }: { id: number }) {
     <MenuAcoes
       rotulo="Mais ações"
       itens={[
-        { texto: "Editar cifra", icone: "edit", aoEscolher: () => {} },
-        { texto: "Excluir música", icone: "delete", perigo: true, aoEscolher: () => {} },
+        { texto: "Editar cifra", icone: "edit", aoEscolher: () => navigate(`/repertorio/${id}/editar`) },
+        { texto: "Excluir música", icone: "delete", perigo: true, aoEscolher: () => setExcluindo(true) },
       ]}
     />
   ) : undefined;
 
   return (
     <Casca titulo={musica.titulo} subtitulo={musica.artista ?? ""} voltar="/repertorio" acoes={acoes}>
+      {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <div className="segmentado" role="group" aria-label="Ver">
         {(["cifra", "letra"] as const).map((a) => (
           <button key={a} type="button" aria-pressed={aba === a}
@@ -93,6 +110,10 @@ function TelaMusica({ id }: { id: number }) {
         <Cifra texto={musica.cifra} semitons={semitons} tomDestino={tomAtual} />
       ) : (
         <Letra texto={musica.cifra} />
+      )}
+      {excluindo && (
+        <Dialogo titulo={`Excluir “${musica.titulo}”?`} texto="A cifra e o áudio desta música serão apagados." confirmar="Excluir"
+          ocupado={ocupado} aoConfirmar={excluir} aoCancelar={() => setExcluindo(false)} />
       )}
     </Casca>
   );

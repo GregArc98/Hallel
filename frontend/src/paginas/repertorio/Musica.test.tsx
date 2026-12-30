@@ -106,3 +106,36 @@ test("Um id que não é número mostra o erro sem chamar a API", async () => {
   expect(await screen.findByText("Música não encontrada.")).toBeInTheDocument();
   expect(chamadas).toEqual([]);
 });
+
+test("Editar cifra leva ao editor da música", async () => {
+  abrir("lider");
+  await screen.findByText("Glória");
+  await userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Editar cifra" }));
+  expect(await screen.findByText("local:/repertorio/5/editar")).toBeInTheDocument();
+});
+
+test("Excluir pede confirmação, faz o DELETE e volta ao repertório", async () => {
+  const chamadas = simularApi((c) => (c.metodo === "DELETE" ? json(204) : json(200, musica)), como("lider"));
+  montar(<Musica />, "/repertorio/:id", "/repertorio/5");
+  await screen.findByText("Glória");
+  await userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Excluir música" }));
+  const dialogo = screen.getByRole("alertdialog", { name: "Excluir “Felicidade no Serviço”?" });
+  expect(within(dialogo).getByText("A cifra e o áudio desta música serão apagados.")).toBeInTheDocument();
+  expect(chamadas.some((c) => c.metodo === "DELETE")).toBe(false);
+  await userEvent.click(within(dialogo).getByRole("button", { name: "Excluir" }));
+  expect(await screen.findByText("local:/repertorio")).toBeInTheDocument();
+  expect(chamadas.at(-1)).toEqual({ caminho: "/musicas/5", metodo: "DELETE", corpo: undefined });
+});
+
+test("Cancelar a exclusão não apaga nada", async () => {
+  const chamadas = simularApi(() => json(200, musica), como("lider"));
+  montar(<Musica />, "/repertorio/:id", "/repertorio/5");
+  await screen.findByText("Glória");
+  await userEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Excluir música" }));
+  await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  expect(chamadas.some((c) => c.metodo === "DELETE")).toBe(false);
+});

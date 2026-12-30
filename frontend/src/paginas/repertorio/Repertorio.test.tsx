@@ -90,3 +90,34 @@ test("Enquanto a lista carrega, mostra Carregando…", async () => {
   montar(<Repertorio />, "/repertorio", "/repertorio");
   expect(await screen.findByRole("status")).toHaveTextContent("Carregando…");
 });
+
+test("Enviar arquivos do Word chama a importação e leva ao resultado", async () => {
+  sessionStorage.clear();
+  const chamadas = simularApi((c) => {
+    if (c.metodo === "POST") {
+      return json(200, {
+        salvas: [musicas[0]],
+        falhas: [{ nome: "b.docx", motivo: "Não achei a linha “Tom:”", titulo: "B", tom: null, cifra: null }],
+      });
+    }
+    return json(200, musicas);
+  }, como("lider"));
+  montar(<Repertorio />, "/repertorio", "/repertorio");
+  await userEvent.click(await screen.findByRole("button", { name: "Música" }));
+  expect(screen.getByRole("button", { name: /Colar o texto/ })).toBeInTheDocument();
+  const docx = (n: string) => new File(["x"], n, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  await userEvent.upload(screen.getByLabelText("Arquivos do Word"), [docx("a.docx"), docx("b.docx")]);
+  expect(await screen.findByText("local:/repertorio/envio")).toBeInTheDocument();
+  const post = chamadas.find((c) => c.metodo === "POST");
+  expect(post!.caminho).toBe("/ministerios/7/musicas/importar");
+  const enviados = (post!.corpo as { arquivos: { nome: string }[] }).arquivos;
+  expect(enviados.map((a) => a.nome)).toEqual(["a.docx", "b.docx"]);
+  expect(JSON.parse(sessionStorage.getItem("hallel:envio")!)).toMatchObject({ salvas: 1, total: 2 });
+});
+
+test("Colar o texto leva ao editor vazio", async () => {
+  abrir("lider");
+  await userEvent.click(await screen.findByRole("button", { name: "Música" }));
+  await userEvent.click(screen.getByRole("button", { name: /Colar o texto/ }));
+  expect(await screen.findByText("local:/repertorio/nova")).toBeInTheDocument();
+});

@@ -352,3 +352,45 @@ main.tela-conta__painel {
 .so-acordes { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: var(--espaco-2); }
 .letra { margin-top: var(--espaco-2); font: 400 1.1875rem/1.55 var(--fonte); letter-spacing: 0; }
 .letra .estrofe { margin: 0 0 var(--espaco-4); }
+
+/* ---------- Repertório: telas do líder (adicionar, resultado do envio, editor) ---------- */
+.lista--sem-fundo { background: transparent; }
+.lista__botao { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
+.lista__botao:disabled { opacity: 0.6; cursor: default; }
+.lista__apoio--erro { color: var(--cor-erro); display: inline-flex; align-items: center; gap: 4px; }
+.envio-ok { display: flex; align-items: center; gap: 10px; }
+.botao--topo { margin-top: var(--espaco-5); }
+.dupla { display: grid; grid-template-columns: 1fr 112px; gap: var(--espaco-3); align-items: start; }
+.dica-editor { font: var(--texto-apoio); color: var(--cor-texto-suave); margin: var(--espaco-2) 0; }
+.editor {
+  display: block; width: 100%; box-sizing: border-box; margin: 0; padding: var(--espaco-3); min-height: 260px; resize: vertical;
+  border: 1px solid var(--cor-contorno); border-radius: var(--raio-p);
+  font: 400 15px/1.45 ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", "Courier New", monospace;
+  white-space: pre; overflow: auto; color: var(--cor-texto); background: var(--cor-superficie-baixa); letter-spacing: 0;
+}
+.editor:focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: 2px; }
+.pc-rotulo { font: var(--texto-rotulo); color: var(--cor-texto-suave); margin: 0 0 var(--espaco-2); }
+.pc-duas { display: block; }
+.previa-cifra { min-height: 260px; padding: var(--espaco-3) var(--espaco-4); border-radius: var(--raio-p); background: var(--cor-superficie-baixa); overflow: auto; }
+.previa-cifra .cifra { margin-top: 0; }
+.pc-painel .pc-rotulo { display: none; }
+.acoes-fixas {
+  position: fixed; left: 0; right: 0; bottom: 80px; z-index: 9; display: flex; justify-content: flex-end; gap: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-4); background: var(--cor-superficie-media);
+}
+@media (max-width: 839px) {
+  .pc-painel--oculto { display: none; }
+  .casca--com-abas .casca__conteudo:has(.acoes-fixas) { padding-bottom: calc(160px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 600px) {
+  .acoes-fixas { left: 96px; bottom: 0; }
+}
+@media (min-width: 840px) {
+  .casca__conteudo:has(.pc-duas) { max-width: none; }
+  .casca__conteudo:has(.pc-duas) > .campo, .casca__conteudo:has(.pc-duas) > .dupla { max-width: 640px; }
+  .editor-abas { display: none; }
+  .pc-duas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-5); margin-top: var(--espaco-2); }
+  .pc-painel .pc-rotulo { display: block; }
+  .pc-duas .editor, .pc-duas .previa-cifra { height: 430px; }
+  .acoes-fixas { position: static; padding: var(--espaco-4) 0 0; background: transparent; }
+}

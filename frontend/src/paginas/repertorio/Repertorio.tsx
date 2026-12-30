@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { ApiErro } from "../../api/cliente";
-import { listarMusicas, type MusicaResumo } from "../../api/repertorio";
+import { importar, listarMusicas, type MusicaResumo } from "../../api/repertorio";
 import { Aviso } from "../../componentes/Aviso";
-import { Botao } from "../../componentes/Botao";
 import { Casca } from "../../componentes/Casca";
 import { Folha } from "../../componentes/Folha";
 import { Icone } from "../../componentes/Icone";
 import { useSessao } from "../../sessao/SessaoContexto";
+import { gravarEnvio } from "./envio";
 
 /** Minúsculas e sem acento, para a busca e a ordem ignorarem as diferenças de grafia. */
 const simples = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -21,6 +21,29 @@ export function Repertorio() {
   const [erro, setErro] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const [folha, setFolha] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState<string | null>(null);
+  const seletor = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+
+  async function enviar(arquivos: File[]) {
+    if (mid === undefined || arquivos.length === 0) return;
+    setErroEnvio(null);
+    setEnviando(true);
+    try {
+      const r = await importar(mid, arquivos);
+      gravarEnvio({ salvas: r.salvas.length, total: arquivos.length, falhas: r.falhas });
+      navigate("/repertorio/envio");
+    } catch (f) {
+      setErroEnvio(f instanceof ApiErro ? f.detalhe : "Algo deu errado. Tente de novo.");
+      setEnviando(false);
+    }
+  }
+
+  function fecharFolha() {
+    setFolha(false);
+    setErroEnvio(null);
+  }
 
   useEffect(() => {
     if (mid === undefined) return;
@@ -83,8 +106,35 @@ export function Repertorio() {
         </button>
       )}
       {folha && (
-        <Folha titulo="Adicionar música" aoFechar={() => setFolha(false)}>
-          <Botao variante="texto" bloco onClick={() => setFolha(false)}>Fechar</Botao>
+        <Folha titulo="Adicionar música" aoFechar={fecharFolha}>
+          {erroEnvio && <Aviso tipo="erro">{erroEnvio}</Aviso>}
+          {enviando && <p role="status" className="contagem-musicas">Enviando…</p>}
+          <input ref={seletor} type="file" multiple accept=".docx" hidden aria-label="Arquivos do Word"
+            onChange={(e) => {
+              const arquivos = [...(e.target.files ?? [])];
+              e.target.value = "";
+              void enviar(arquivos);
+            }} />
+          <ul className="lista lista--sem-fundo">
+            <li className="lista__item">
+              <button type="button" className="lista__linha lista__link lista__botao" disabled={enviando} onClick={() => seletor.current?.click()}>
+                <span className="bolha-icone"><Icone nome="upload_file" /></span>
+                <span className="lista__texto">
+                  <span className="lista__nome">Enviar arquivos do Word</span>
+                  <span className="lista__apoio">Um ou vários .docx de uma vez</span>
+                </span>
+              </button>
+            </li>
+            <li className="lista__item">
+              <button type="button" className="lista__linha lista__link lista__botao" disabled={enviando} onClick={() => navigate("/repertorio/nova")}>
+                <span className="bolha-icone"><Icone nome="content_paste" /></span>
+                <span className="lista__texto">
+                  <span className="lista__nome">Colar o texto</span>
+                  <span className="lista__apoio">Com os acordes na linha de cima, como no Word</span>
+                </span>
+              </button>
+            </li>
+          </ul>
         </Folha>
       )}
     </Casca>
