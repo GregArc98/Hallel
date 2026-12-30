@@ -21,7 +21,7 @@ MENSAGENS = {
     "titulo": "Escreva o título (até 200 letras).",
     "tom": "Confira o tom (ex.: E, F#m, Bb).",
     "cifra": "Escreva a cifra.",
-    "arquivos": "Envie no máximo 30 arquivos por vez.",
+    "arquivos": "Envie no máximo 60 arquivos por vez.",
     "artista": "O artista pode ter até 120 letras.",
 }
 NOME_DA_FUNCAO = "Escreva o nome da função (até 60 letras)."

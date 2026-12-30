@@ -51,7 +51,7 @@ class ArquivoEntrada(BaseModel):
 
 
 class ImportacaoEntrada(BaseModel):
-    arquivos: Annotated[list[ArquivoEntrada], Field(max_length=30)]
+    arquivos: Annotated[list[ArquivoEntrada], Field(max_length=60)]
 
 
 class FalhaSaida(BaseModel):

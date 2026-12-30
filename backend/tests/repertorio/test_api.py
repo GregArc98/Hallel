@@ -122,12 +122,18 @@ def test_importar_arquivo_ilegivel_ou_grande(client_lider, ministerio):
     ]
 
 
-def test_importar_mais_de_30(client_lider, ministerio):
+def test_importar_mais_de_60(client_lider, ministerio):
     r = client_lider.post(
         url(ministerio, "/musicas/importar"),
-        json={"arquivos": [arq(f"{i}.docx", ["x"]) for i in range(31)]},
+        json={"arquivos": [arq(f"{i}.docx", ["x"]) for i in range(61)]},
     )
-    assert r.status_code == 422 and r.json()["detail"] == "Envie no máximo 30 arquivos por vez."
+    assert r.status_code == 422 and r.json()["detail"] == "Envie no máximo 60 arquivos por vez."
+
+
+def test_importar_60_de_uma_vez(client_lider, ministerio):
+    arquivos = [arq(f"M{i} - TOM E.docx", ["[Intro] E"]) for i in range(60)]
+    r = client_lider.post(url(ministerio, "/musicas/importar"), json={"arquivos": arquivos})
+    assert r.status_code == 200 and len(r.json()["salvas"]) == 60
 
 
 def test_editar_e_excluir(client_lider, ministerio):
