@@ -1,15 +1,19 @@
 import { Fragment } from "react";
-import { transporAcorde } from "../../cifra/acordes";
+import { tokenTemAcorde, transporToken } from "../../cifra/acordes";
 import { blocos, gruposDoPar } from "../../cifra/blocos";
 
 type Props = { texto: string; semitons: number; tomDestino: string };
 
 /** Desenha a cifra: cada palavra é um `.pal` que não se parte, com o acorde por cima do seu trecho. */
 export function Cifra({ texto, semitons, tomDestino }: Props) {
-  const t = (a: string) => transporAcorde(a, semitons, tomDestino);
+  // anotações ("2x", parênteses soltos) saem sem transpor e em cor suave
+  const ac = (pedaco: string) =>
+    tokenTemAcorde(pedaco)
+      ? <span className="ac">{transporToken(pedaco, semitons, tomDestino)}</span>
+      : <span className="ac ac--anotacao">{pedaco}</span>;
   const soAcordes = (acordes: string[]) => (
     <div className="so-acordes">
-      {acordes.map((a, i) => <span key={i} className="ac">{t(a)}</span>)}
+      {acordes.map((a, i) => <Fragment key={i}>{ac(a)}</Fragment>)}
     </div>
   );
   return (
@@ -34,7 +38,7 @@ export function Cifra({ texto, semitons, tomDestino }: Props) {
                   <span className="pal">
                     {g.map((s, k) => (
                       <span key={k} className="seg">
-                        <span className="ac">{s.acorde ? t(s.acorde) : " "}</span>
+                        {s.acorde ? ac(s.acorde) : <span className="ac">{" "}</span>}
                         <span className="tx">{s.texto}</span>
                       </span>
                     ))}

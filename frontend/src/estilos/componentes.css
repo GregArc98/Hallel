@@ -348,6 +348,7 @@ main.tela-conta__painel {
 .seg { display: inline-flex; flex-direction: column; }
 .seg .ac { min-height: 1.35em; padding-right: .3em; }
 .ac { font-weight: 700; font-size: .95em; color: var(--cor-tom); white-space: pre; }
+.ac--anotacao { font-weight: 400; color: var(--cor-texto-suave); }
 .tx { white-space: pre; }
 .so-acordes { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: var(--espaco-2); }
 .letra { margin-top: var(--espaco-2); font: 400 1.1875rem/1.55 var(--fonte); letter-spacing: 0; }

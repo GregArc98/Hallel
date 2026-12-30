@@ -49,4 +49,28 @@ describe("blocos", () => {
     expect(estrofes(FELICIDADE)[0].secao).toBe("Estrofe 1");
     expect(estrofes(FELICIDADE)[0].linhas).toEqual(["No serviço do meu Rei eu sou feliz", "Satisfeito, abençoado"]);
   });
+  it("seção com anotação guarda os pedaços em ordem", () => {
+    expect(blocos("[Intro] A D A7M F#m7 Bm7 E A  2X")[0]).toEqual({
+      tipo: "secao",
+      nome: "Intro",
+      acordes: ["A", "D", "A7M", "F#m7", "Bm7", "E", "A", "2X"],
+    });
+    expect(blocos("[Intro] ( E  A  C#m  B )2x")[0]).toEqual({
+      tipo: "secao",
+      nome: "Intro",
+      acordes: ["(", "E", "A", "C#m", "B", ")2x"],
+    });
+  });
+  it("[Refrão] 2x: o 2x vira letra depois da seção", () => {
+    expect(blocos("[Refrão] 2x")).toEqual([
+      { tipo: "secao", nome: "Refrão", acordes: [] },
+      { tipo: "letra", texto: "2x" },
+    ]);
+  });
+  it("linha com anotações sobre a letra vira par", () => {
+    expect(blocos("( E  A )2x\nGlória a Deus")).toEqual([
+      { tipo: "par", linhaAcordes: "( E  A )2x", letra: "Glória a Deus" },
+    ]);
+    expect(blocos("Cm  Bb5  Gm 3x\n")[0]).toEqual({ tipo: "acordes", acordes: ["Cm", "Bb5", "Gm", "3x"] });
+  });
 });

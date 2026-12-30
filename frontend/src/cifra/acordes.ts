@@ -9,7 +9,8 @@ const BEMOIS = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 const NOTAS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 const TOM = /^([A-G])([#b]?)(m?)$/;
-const ACORDE = /^[A-G](#|b)?(m|maj|min|dim|aug|sus|add|°|º|\+|\d|\(|\)|M)*(\/[A-G](#|b)?)?$/;
+const ACORDE = /^[A-G](#|b)?(maj|min|dim|aug|sus|add|m|M|°|º|\+|-|\d|#|b|\((?:[0-9#b+\-/]|M)+\))*(\/[A-G](#|b)?)?$/;
+const REPETICAO = /^(\d+[xX]|[xX]\d+)$/;
 const PARTES_ACORDE = /^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/;
 
 /** Devolve o tom na grafia oficial (maior ou menor), ou null se não for um tom. */
@@ -28,9 +29,37 @@ export function ehAcorde(t: string): boolean {
   return ACORDE.test(t);
 }
 
+/**
+ * Separa os parênteses de fora de um pedaço da linha: "(Bm" -> ["(", "Bm", ""],
+ * "A#7(5+))" -> ["", "A#7(5+)", ")"]. Na frente saem "(" e ")" (o ")" cobre um ")2x" colado);
+ * atrás sai só o ")" que sobra.
+ */
+function nucleo(pedaco: string): [string, string, string] {
+  const inicio = pedaco.length - pedaco.replace(/^[()]+/, "").length;
+  let fim = pedaco.length;
+  while (fim > inicio && pedaco[fim - 1] === ")") {
+    const miolo = pedaco.slice(inicio, fim);
+    if (miolo.split(")").length <= miolo.split("(").length) break;
+    fim--;
+  }
+  return [pedaco.slice(0, inicio), pedaco.slice(inicio, fim), pedaco.slice(fim)];
+}
+
+/** Acorde, aceitando parênteses de fora como em "(Bm" ou "E/G#)". */
+export function tokenTemAcorde(pedaco: string): boolean {
+  return ehAcorde(nucleo(pedaco)[1]);
+}
+
+/** Parêntese solto ou marca de repetição ("2x", "x3", ")2x"). */
+function ehAnotacao(pedaco: string): boolean {
+  const miolo = nucleo(pedaco)[1];
+  return !miolo || REPETICAO.test(miolo);
+}
+
+/** Todo pedaço é acorde ou anotação, e há pelo menos um acorde. */
 export function ehLinhaDeAcordes(l: string): boolean {
   const pedacos = l.split(/\s+/).filter(Boolean);
-  return pedacos.length > 0 && pedacos.every(ehAcorde);
+  return pedacos.some(tokenTemAcorde) && pedacos.every((p) => tokenTemAcorde(p) || ehAnotacao(p));
 }
 
 function classe(tom: string): number {
@@ -67,4 +96,10 @@ export function transporAcorde(acorde: string, semitons: number, tomDestino: str
   const bemol = TONS_COM_BEMOL.has(normalizarTom(tomDestino) ?? tomDestino);
   const [, raiz, resto, baixo] = partes;
   return transporNota(raiz, semitons, bemol) + resto + (baixo ? "/" + transporNota(baixo, semitons, bemol) : "");
+}
+
+/** Transpõe o acorde de um pedaço da linha, mantendo os parênteses de fora; anotações ficam iguais. */
+export function transporToken(pedaco: string, semitons: number, tomDestino: string): string {
+  const [antes, miolo, depois] = nucleo(pedaco);
+  return ehAcorde(miolo) ? antes + transporAcorde(miolo, semitons, tomDestino) + depois : pedaco;
 }
