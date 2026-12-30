@@ -32,7 +32,12 @@ export function Repertorio() {
     setEnviando(true);
     try {
       const r = await importar(mid, arquivos);
-      gravarEnvio({ salvas: r.salvas.length, total: arquivos.length, falhas: r.falhas.map((f, i) => ({ ...f, id: `f${i}` })) });
+      gravarEnvio({
+        salvas: r.salvas.length,
+        total: arquivos.length - r.ignoradas.length,
+        ignoradas: r.ignoradas.length,
+        falhas: r.falhas.map((f, i) => ({ ...f, id: `f${i}` })),
+      });
       navigate("/repertorio/envio");
     } catch (f) {
       setErroEnvio(f instanceof ApiErro ? f.detalhe : "Algo deu errado. Tente de novo.");

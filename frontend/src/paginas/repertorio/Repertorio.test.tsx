@@ -97,7 +97,8 @@ test("Enviar arquivos do Word chama a importação e leva ao resultado", async (
     if (c.metodo === "POST") {
       return json(200, {
         salvas: [musicas[0]],
-        falhas: [{ nome: "b.docx", motivo: "Não achei a linha “Tom:”", titulo: "B", tom: null, cifra: null }],
+        falhas: [{ nome: "b.docx", motivo: "Não achei a linha “Tom:”", titulo: "B", artista: null, tom: null, cifra: null }],
+        ignoradas: ["a(1).docx"],
       });
     }
     return json(200, musicas);
@@ -106,13 +107,14 @@ test("Enviar arquivos do Word chama a importação e leva ao resultado", async (
   await userEvent.click(await screen.findByRole("button", { name: "Música" }));
   expect(screen.getByRole("button", { name: /Colar o texto/ })).toBeInTheDocument();
   const docx = (n: string) => new File(["x"], n, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
-  await userEvent.upload(screen.getByLabelText("Arquivos do Word"), [docx("a.docx"), docx("b.docx")]);
+  await userEvent.upload(screen.getByLabelText("Arquivos do Word"), [docx("a.docx"), docx("b.docx"), docx("a(1).docx")]);
   expect(await screen.findByText("local:/repertorio/envio")).toBeInTheDocument();
   const post = chamadas.find((c) => c.metodo === "POST");
   expect(post!.caminho).toBe("/ministerios/7/musicas/importar");
   const enviados = (post!.corpo as { arquivos: { nome: string }[] }).arquivos;
-  expect(enviados.map((a) => a.nome)).toEqual(["a.docx", "b.docx"]);
-  expect(JSON.parse(sessionStorage.getItem("hallel:envio")!)).toMatchObject({ salvas: 1, total: 2 });
+  expect(enviados.map((a) => a.nome)).toEqual(["a.docx", "b.docx", "a(1).docx"]);
+  // a cópia ignorada não conta no total
+  expect(JSON.parse(sessionStorage.getItem("hallel:envio")!)).toMatchObject({ salvas: 1, total: 2, ignoradas: 1 });
 });
 
 test("Colar o texto leva ao editor vazio", async () => {

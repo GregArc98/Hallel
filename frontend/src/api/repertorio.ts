@@ -4,8 +4,16 @@ export type MusicaResumo = { id: number; titulo: string; artista: string | null;
 /** `cifra` vem no formato do Word: acordes na linha de cima, letra embaixo. */
 export type Musica = MusicaResumo & { cifra: string };
 export type DadosMusica = { titulo: string; artista: string | null; tom: string; cifra: string };
-export type FalhaImportacao = { nome: string; motivo: string; titulo: string; tom: string | null; cifra: string | null };
-export type ResultadoImportacao = { salvas: MusicaResumo[]; falhas: FalhaImportacao[] };
+export type FalhaImportacao = {
+  nome: string;
+  motivo: string;
+  titulo: string;
+  artista: string | null;
+  tom: string | null;
+  cifra: string | null;
+};
+/** `ignoradas`: nomes das cópias repetidas (mesmo título e tom) que não foram lidas de novo. */
+export type ResultadoImportacao = { salvas: MusicaResumo[]; falhas: FalhaImportacao[]; ignoradas: string[] };
 
 export const listarMusicas = (mid: number) => api<MusicaResumo[]>(`/ministerios/${mid}/musicas`);
 export const obterMusica = (id: number) => api<Musica>(`/musicas/${id}`);

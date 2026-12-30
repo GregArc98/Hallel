@@ -30,7 +30,7 @@ function Editor({ id }: { id: number | null }) {
 
   const [carregado, setCarregado] = useState(!editando);
   const [titulo, setTitulo] = useState(falha?.titulo ?? "");
-  const [artista, setArtista] = useState("");
+  const [artista, setArtista] = useState(falha?.artista ?? "");
   const [tom, setTom] = useState(falha?.tom ?? "");
   const [cifra, setCifra] = useState(falha?.cifra ?? "");
   const [aba, setAba] = useState<"editar" | "previa">("editar");

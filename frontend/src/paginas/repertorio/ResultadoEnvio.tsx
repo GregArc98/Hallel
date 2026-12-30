@@ -19,6 +19,11 @@ export function ResultadoEnvio() {
             <Icone nome="check_circle" />
             <span>{envio.salvas} de {envio.total} já estão no repertório.</span>
           </div>
+          {envio.ignoradas > 0 && (
+            <p className="texto-suave">
+              {envio.ignoradas === 1 ? "1 cópia repetida foi ignorada." : `${envio.ignoradas} cópias repetidas foram ignoradas.`}
+            </p>
+          )}
           {falhas.length > 0 && (
             <>
               <p className="contagem-musicas">{falhas.length === 1 ? "1 arquivo não entrou" : `${falhas.length} arquivos não entraram`}</p>
