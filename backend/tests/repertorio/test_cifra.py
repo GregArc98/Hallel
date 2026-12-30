@@ -91,6 +91,12 @@ def test_paridade_linhas_de_acordes():
     assert [x for x in PARIDADE["nao_linhas"] if eh_linha_de_acordes(x)] == []
 
 
+def test_regex_so_aceita_ascii_e_fim_de_verdade():
+    assert not ACORDE.match("A\n")  # "$" aceitaria a quebra no fim; "\Z" não
+    assert not ACORDE.match("A\u0663")  # dígito árabe: \d só em ASCII, como no TypeScript
+    assert not eh_linha_de_acordes("E  \u0662x")
+
+
 def test_marcas_de_repeticao():
     assert eh_linha_de_acordes("E  A  x2")
     assert eh_linha_de_acordes("(E  A )2X")

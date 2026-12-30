@@ -1,6 +1,3 @@
-/// <reference types="node" />
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   deslocamento,
@@ -12,11 +9,8 @@ import {
   transporToken,
   transporTom,
 } from "./acordes";
-
 // o mesmo arquivo é lido pelo pytest (backend/tests/repertorio/test_cifra.py)
-const PARIDADE = JSON.parse(
-  readFileSync(resolve(process.cwd(), "../backend/tests/repertorio/acordes_paridade.json"), "utf-8"),
-) as { acordes: string[]; nao_acordes: string[]; linhas_de_acordes: string[]; nao_linhas: string[] };
+import PARIDADE from "../../../backend/tests/repertorio/acordes_paridade.json";
 
 const REAIS = "E D/E A/E F#m B B7 C#m B/A E/G# E7/D A A#".split(" ");
 
@@ -85,6 +79,8 @@ describe("acordes", () => {
     expect(transporToken("2x", 1, "F")).toBe("2x");
     expect(transporToken(")2x", 1, "F")).toBe(")2x");
     expect(transporToken("(", 1, "F")).toBe("(");
+    expect(transporToken("A)2x", 2, "B")).toBe("B)2x");
+    expect(transporToken("E7(9)2x", 1, "F")).toBe("F7(9)2x");
   });
   it("tokenTemAcorde separa acordes de anotações", () => {
     expect(["(Bm", "E/G#)", "C#7(9-)", "A"].every(tokenTemAcorde)).toBe(true);

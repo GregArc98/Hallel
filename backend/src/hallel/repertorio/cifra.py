@@ -6,11 +6,14 @@ ChordPro eles ficam dentro da letra, como [X], e não ocupam largura.
 
 import re
 
+# re.ASCII e \Z: \d só pega 0-9 e o fim não aceita "\n", como no TypeScript
 ACORDE = re.compile(
     r"^[A-G](#|b)?(maj|min|dim|aug|sus|add|m|M|°|º|\+|-|\d|#|b|\((?:[0-9#b+\-/]|M)+\))*"
-    r"(/[A-G](#|b)?)?$"
+    r"(/[A-G](#|b)?)?\Z",
+    re.ASCII,
 )
-_REPETICAO = re.compile(r"^(\d+[xX]|[xX]\d+)$")
+_REPETICAO = re.compile(r"^(\d+[xX]|[xX]\d+)\Z", re.ASCII)
+_REPETICAO_COLADA = re.compile(r"\d+[xX]\Z", re.ASCII)
 
 _SECAO = re.compile(r"^\[(.+?)\]\s*(.*)$")
 _INICIO = re.compile(r"^\{start_of_section: (.*)\}$")
@@ -22,10 +25,12 @@ _MARCA = re.compile(r"\[([^\]]*)\]")
 def _nucleo(pedaco: str) -> tuple[str, str, str]:
     """Separa os parênteses de fora: "(Bm" -> ("(", "Bm", ""); "A#7(5+))" -> ("", "A#7(5+)", ")").
 
-    Na frente saem "(" e ")" (o ")" cobre um ")2x" colado); atrás sai só o ")" que sobra.
+    Na frente saem "(" e ")" (o ")" cobre um ")2x" solto). Atrás sai uma repetição colada
+    ("A)2x" -> "A" e ")2x") e depois só o ")" que sobra.
     """
     inicio = len(pedaco) - len(pedaco.lstrip("()"))
-    fim = len(pedaco)
+    colada = _REPETICAO_COLADA.search(pedaco, inicio)
+    fim = colada.start() if colada else len(pedaco)
     while fim > inicio and pedaco[fim - 1] == ")":
         miolo = pedaco[inicio:fim]
         if miolo.count(")") <= miolo.count("("):

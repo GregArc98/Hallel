@@ -72,5 +72,5 @@ def test_felicidade_real():
 
 
 def test_espacos_inquebraveis_viram_espaco():
-    d = docx_de([["E  D/E"], ["No serviço do Rei"]])
+    d = docx_de([["E\u00a0\u00a0D/E"], ["No\u00a0serviço\u2007do\u202fRei"]])
     assert extrair_texto(d) == "E  D/E\nNo serviço do Rei"

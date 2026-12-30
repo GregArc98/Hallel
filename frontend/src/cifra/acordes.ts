@@ -11,6 +11,7 @@ const NOTAS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 1
 const TOM = /^([A-G])([#b]?)(m?)$/;
 const ACORDE = /^[A-G](#|b)?(maj|min|dim|aug|sus|add|m|M|°|º|\+|-|\d|#|b|\((?:[0-9#b+\-/]|M)+\))*(\/[A-G](#|b)?)?$/;
 const REPETICAO = /^(\d+[xX]|[xX]\d+)$/;
+const REPETICAO_COLADA = /\d+[xX]$/;
 const PARTES_ACORDE = /^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/;
 
 /** Devolve o tom na grafia oficial (maior ou menor), ou null se não for um tom. */
@@ -31,12 +32,13 @@ export function ehAcorde(t: string): boolean {
 
 /**
  * Separa os parênteses de fora de um pedaço da linha: "(Bm" -> ["(", "Bm", ""],
- * "A#7(5+))" -> ["", "A#7(5+)", ")"]. Na frente saem "(" e ")" (o ")" cobre um ")2x" colado);
- * atrás sai só o ")" que sobra.
+ * "A#7(5+))" -> ["", "A#7(5+)", ")"]. Na frente saem "(" e ")" (o ")" cobre um ")2x" solto).
+ * Atrás sai uma repetição colada ("A)2x" -> "A" e ")2x") e depois só o ")" que sobra.
  */
 function nucleo(pedaco: string): [string, string, string] {
   const inicio = pedaco.length - pedaco.replace(/^[()]+/, "").length;
-  let fim = pedaco.length;
+  const colada = REPETICAO_COLADA.exec(pedaco.slice(inicio));
+  let fim = colada ? inicio + colada.index : pedaco.length;
   while (fim > inicio && pedaco[fim - 1] === ")") {
     const miolo = pedaco.slice(inicio, fim);
     if (miolo.split(")").length <= miolo.split("(").length) break;
