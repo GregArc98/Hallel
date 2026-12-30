@@ -21,11 +21,13 @@ from hallel.repertorio.modelos import Musica
 
 MAX_BYTES_ARQUIVO = 2 * 1024 * 1024
 MAX_TITULO = 200
+MAX_ARTISTA = 120
 MAX_CIFRA = 50_000
 
 MSG_ILEGIVEL = "Não consegui ler este arquivo. Ele é um .docx?"
 MSG_TITULO_REPETIDO = "Já existe uma música com esse título"
 MSG_TITULO_INVALIDO = "Escreva o título (até 200 letras)."
+MSG_ARTISTA_GRANDE = "O artista pode ter até 120 letras."
 MSG_CIFRA_GRANDE = "A cifra passa de 50.000 letras."
 
 
@@ -144,7 +146,12 @@ def _lista_de_tons(tons: list[str]) -> str:
 
 def _falha(lido: ArquivoLido, motivo: str) -> FalhaSaida:
     return FalhaSaida(
-        nome=lido.nome, motivo=motivo, titulo=lido.titulo, tom=lido.tom, cifra=lido.cifra
+        nome=lido.nome,
+        motivo=motivo,
+        titulo=lido.titulo,
+        artista=lido.artista,
+        tom=lido.tom,
+        cifra=lido.cifra,
     )
 
 
@@ -157,24 +164,39 @@ def importar(db: Session, ministerio_id: int, arquivos: list[ArquivoEntrada]) ->
             continue
         if not lido.titulo or len(lido.titulo) > MAX_TITULO:
             motivos[i] = MSG_TITULO_INVALIDO
+        elif lido.artista is not None and len(lido.artista) > MAX_ARTISTA:
+            motivos[i] = MSG_ARTISTA_GRANDE
         elif lido.cifra is not None and len(lido.cifra) > MAX_CIFRA:
             motivos[i] = MSG_CIFRA_GRANDE
 
+    # cópias com o mesmo título e o mesmo tom: fica a primeira, as outras são ignoradas
+    ignoradas: list[int] = []
+    vistos: set[tuple[str, str | None]] = set()
     grupos: dict[str, list[int]] = {}
     for i, lido in enumerate(lidos):
-        if motivos[i] is None:
-            grupos.setdefault(normalizar_titulo(lido.titulo), []).append(i)
+        if motivos[i] is not None:
+            continue
+        chave = (normalizar_titulo(lido.titulo), lido.tom)
+        if chave in vistos:
+            ignoradas.append(i)
+            continue
+        vistos.add(chave)
+        grupos.setdefault(chave[0], []).append(i)
     for indices in grupos.values():
         if len(indices) > 1:
             lista = _lista_de_tons([lidos[i].tom or "" for i in indices])
             for i in indices:
                 motivos[i] = f"Veio em mais de um tom ({lista}). Envie só o do tom original."
 
-    resultado = ImportacaoSaida(salvas=[], falhas=[])
-    for lido, motivo in zip(lidos, motivos, strict=True):
+    resultado = ImportacaoSaida(salvas=[], falhas=[], ignoradas=[lidos[i].nome for i in ignoradas])
+    for i, (lido, motivo) in enumerate(zip(lidos, motivos, strict=True)):
+        if i in ignoradas:
+            continue
         if motivo is None:
             assert lido.tom is not None and lido.cifra is not None
-            dados = MusicaEntrada(titulo=lido.titulo, tom=lido.tom, cifra=lido.cifra)
+            dados = MusicaEntrada(
+                titulo=lido.titulo, artista=lido.artista, tom=lido.tom, cifra=lido.cifra
+            )
             try:
                 musica = criar(db, ministerio_id, dados)
             except TituloRepetido:

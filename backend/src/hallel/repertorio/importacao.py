@@ -1,4 +1,4 @@
-"""Leitura de um .docx de cifra: título, tom e cabeçalho."""
+"""Leitura de um .docx de cifra: título, artista, tom e cabeçalho."""
 
 import re
 from dataclasses import dataclass
@@ -7,7 +7,9 @@ from hallel.repertorio.cifra import eh_linha_de_acordes
 from hallel.repertorio.docx import DocxIlegivel, extrair_texto
 from hallel.repertorio.tons import normalizar_tom
 
-_NOME = re.compile(r"(?i)^(.*?)\s*-\s*TOM\s+(\S+)(?:\s*\(\d+\))?\s*$")
+_COPIA = re.compile(r"\s*\(\d+\)$")
+_TOM_NO_NOME = re.compile(r"(?i)^(.*?)\s*-\s*TOM\s+(\S+)$")
+_HINO = re.compile(r"(?i)^(H?CC\s*\d+|\d+\s*H?CC)$")
 _LINHA_TOM = re.compile(r"(?i)^\s*tom\s*:\s*(\S+)")
 _SECAO = re.compile(r"^\s*\[.+?\]\s*(.*)$")
 
@@ -22,36 +24,48 @@ class ArquivoLido:
 
     nome: str
     titulo: str
+    artista: str | None
     tom: str | None
     cifra: str | None
     motivo: str | None
 
 
-def titulo_e_tom_do_nome(nome_arquivo: str) -> tuple[str, str | None]:
+def dados_do_nome(nome_arquivo: str) -> tuple[str, str | None, str | None]:
+    """Título, artista e tom bruto do nome "Título - Artista - TOM X (1).docx".
+
+    Hinos ("CC 328", "HCC 25", "410 CC") no lugar do artista vão para o título, entre
+    parênteses.
+    """
     base = re.sub(r"\.[^./\\]+$", "", nome_arquivo).strip()
-    achado = _NOME.match(base)
+    base = _COPIA.sub("", base).strip()
+    tom: str | None = None
+    achado = _TOM_NO_NOME.match(base)
     if achado:
-        return achado.group(1).strip(), achado.group(2)
-    return base, None
+        base, tom = achado.group(1).strip(), achado.group(2)
+    if " - " not in base:
+        return base, None, tom
+    titulo, direita = (parte.strip() for parte in base.rsplit(" - ", 1))
+    if _HINO.match(direita):
+        return f"{titulo} ({direita})", None, tom
+    return titulo, direita or None, tom
 
 
 def separar_cabecalho(texto: str) -> tuple[str | None, str]:
-    """Devolve o tom bruto da linha "Tom:" e a cifra sem o cabeçalho."""
+    """Devolve o tom bruto da linha "Tom:" e a cifra sem o cabeçalho.
+
+    O cabeçalho é tudo o que vem antes da primeira seção ou linha de acordes; a primeira
+    linha "Tom:" dele dá o tom. Sem seção nem acordes, a cifra é o que vem depois do "Tom:".
+    """
     linhas = texto.splitlines()
     tom: str | None = None
-    i = 0
-    while i < len(linhas):
-        linha = linhas[i]
+    depois_do_tom = 0
+    for i, linha in enumerate(linhas):
         if _SECAO.match(linha) or eh_linha_de_acordes(linha):
-            break
+            return tom, "\n".join(linhas[i:])
         achado = _LINHA_TOM.match(linha)
-        if achado:
-            if tom is None:
-                tom = achado.group(1)
-        elif linha.strip() and any(c.islower() for c in linha):
-            break
-        i += 1
-    return tom, "\n".join(linhas[i:])
+        if achado and tom is None:
+            tom, depois_do_tom = achado.group(1), i + 1
+    return tom, "\n".join(linhas[depois_do_tom:]).strip("\n")
 
 
 def _tem_acordes(cifra: str) -> bool:
@@ -64,21 +78,23 @@ def _tem_acordes(cifra: str) -> bool:
 
 
 def ler_arquivo(nome: str, conteudo: bytes) -> ArquivoLido:
-    titulo, tom_do_nome = titulo_e_tom_do_nome(nome)
+    titulo, artista, tom_do_nome = dados_do_nome(nome)
+
+    def lido(tom: str | None, cifra: str | None, motivo: str | None) -> ArquivoLido:
+        return ArquivoLido(nome, titulo, artista, tom, cifra, motivo)
 
     try:
         texto = extrair_texto(conteudo)
     except DocxIlegivel:
-        return ArquivoLido(
-            nome, titulo, None, None, "Não consegui ler este arquivo. Ele é um .docx?"
-        )
+        return lido(None, None, "Não consegui ler este arquivo. Ele é um .docx?")
     tom_bruto, cifra = separar_cabecalho(texto)
+    cifra = cifra.rstrip()  # linhas em branco no fim não voltam do ChordPro
     tom_bruto = tom_bruto or tom_do_nome
     if not tom_bruto:
-        return ArquivoLido(nome, titulo, None, cifra, "Não achei a linha “Tom:”")
+        return lido(None, cifra, "Não achei a linha “Tom:”")
     tom = normalizar_tom(tom_bruto)
     if tom is None:
-        return ArquivoLido(nome, titulo, tom_bruto, cifra, f"O tom “{tom_bruto}” não é válido.")
+        return lido(tom_bruto, cifra, f"O tom “{tom_bruto}” não é válido.")
     if not _tem_acordes(cifra):
-        return ArquivoLido(nome, titulo, tom, cifra, "Não achei nenhuma linha de acordes.")
-    return ArquivoLido(nome, titulo, tom, cifra, None)
+        return lido(tom, cifra, "Não achei nenhuma linha de acordes.")
+    return lido(tom, cifra, None)

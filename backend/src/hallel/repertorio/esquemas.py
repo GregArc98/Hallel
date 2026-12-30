@@ -58,6 +58,7 @@ class FalhaSaida(BaseModel):
     nome: str
     motivo: str
     titulo: str
+    artista: str | None
     tom: str | None
     cifra: str | None
 
@@ -65,3 +66,4 @@ class FalhaSaida(BaseModel):
 class ImportacaoSaida(BaseModel):
     salvas: list[MusicaResumo]
     falhas: list[FalhaSaida]
+    ignoradas: list[str]

@@ -161,3 +161,51 @@ def test_422_campos(client_lider, ministerio):
     assert detalhe(cifra="  \n") == "Escreva a cifra."
     assert detalhe(cifra="E" * 50_001) == "Escreva a cifra."
     assert detalhe(artista="x" * 121) == "O artista pode ter até 120 letras."
+
+
+def test_importar_salva_o_artista_do_nome(client_lider, ministerio):
+    arquivos = [
+        arq("Primeiro Amor - Eli Soares.docx", ["Tom: A", "[Intro] A"]),
+        arq("Sossegai - CC 328.docx", ["Tom: A", "[Intro] A"]),
+        arq("Seu Sangue - Fernandinho.docx", ["[Intro] Em"]),
+    ]
+    r = client_lider.post(url(ministerio, "/musicas/importar"), json={"arquivos": arquivos}).json()
+    assert [(m["titulo"], m["artista"]) for m in r["salvas"]] == [
+        ("Primeiro Amor", "Eli Soares"),
+        ("Sossegai (CC 328)", None),
+    ]
+    assert [(f["titulo"], f["artista"]) for f in r["falhas"]] == [("Seu Sangue", "Fernandinho")]
+
+
+def test_importar_artista_grande_demais(client_lider, ministerio):
+    arquivos = [arq(f"X - {'a' * 121}.docx", ["Tom: A", "[Intro] A"])]
+    r = client_lider.post(url(ministerio, "/musicas/importar"), json={"arquivos": arquivos}).json()
+    assert r["salvas"] == []
+    assert [f["motivo"] for f in r["falhas"]] == ["O artista pode ter até 120 letras."]
+
+
+def test_importar_ignora_copias_repetidas(client_lider, ministerio):
+    arquivos = [
+        arq("Todo Som - Resgate.docx", ["Tom: A", "[Intro] A"]),
+        arq("Todo Som - Resgate(1).docx", ["Tom: A", "[Intro] A"]),
+        arq("todo som - Resgate (2).docx", ["Tom: a", "[Intro] A"]),
+        arq("Outra - TOM E.docx", ["[Intro] E"]),
+    ]
+    r = client_lider.post(url(ministerio, "/musicas/importar"), json={"arquivos": arquivos}).json()
+    assert [m["titulo"] for m in r["salvas"]] == ["Todo Som", "Outra"]
+    assert r["falhas"] == []
+    assert r["ignoradas"] == ["Todo Som - Resgate(1).docx", "todo som - Resgate (2).docx"]
+
+
+def test_importar_copia_em_outro_tom_continua_falha(client_lider, ministerio):
+    arquivos = [
+        arq("X - TOM E.docx", ["[Intro] E"]),
+        arq("X - TOM E (1).docx", ["[Intro] E"]),
+        arq("X - TOM G.docx", ["[Intro] G"]),
+    ]
+    r = client_lider.post(url(ministerio, "/musicas/importar"), json={"arquivos": arquivos}).json()
+    assert r["ignoradas"] == ["X - TOM E (1).docx"]
+    assert [f["nome"] for f in r["falhas"]] == ["X - TOM E.docx", "X - TOM G.docx"]
+    assert {f["motivo"] for f in r["falhas"]} == {
+        "Veio em mais de um tom (E e G). Envie só o do tom original."
+    }
