@@ -11,20 +11,33 @@ from hallel.repertorio.docx import DocxIlegivel, extrair_texto
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 
 
-def docx_de(paragrafos: list[list[str | tuple]], com_borda: bool = False) -> bytes:
+def docx_de(
+    paragrafos: list[list[str | tuple]], com_borda: bool = False, com_tabs: bool = False
+) -> bytes:
     """Monta um .docx mínimo: str vira w:t; ("tab",) e ("br",) viram w:tab e w:br."""
     corpo = []
     for runs in paragrafos:
         xml = ""
-        if com_borda:
-            xml += '<w:pPr><w:pBdr><w:top w:val="single" w:sz="4"/></w:pBdr></w:pPr>'
+        if com_borda or com_tabs:
+            xml += "<w:pPr>"
+            if com_tabs:
+                xml += '<w:tabs><w:tab w:val="left" w:pos="720"/></w:tabs>'
+            if com_borda:
+                xml += '<w:pBdr><w:top w:val="single" w:sz="4"/></w:pBdr>'
+            xml += "</w:pPr>"
         for item in runs:
             if isinstance(item, str):
                 xml += f'<w:r><w:t xml:space="preserve">{escape(item)}</w:t></w:r>'
             elif item[0] == "tab":
                 xml += "<w:r><w:tab/></w:r>"
             elif item[0] == "br":
-                xml += "<w:r><w:br/></w:r>"
+                tipo = f' w:type="{item[1]}"' if len(item) > 1 else ""
+                xml += f"<w:r><w:br{tipo}/></w:r>"
+            elif item[0] == "caixa":  # parágrafo aninhado numa caixa de texto
+                xml += (
+                    "<w:r><w:pict><w:txbxContent><w:p><w:r>"
+                    f"<w:t>{escape(item[1])}</w:t></w:r></w:p></w:txbxContent></w:pict></w:r>"
+                )
         corpo.append(f"<w:p>{xml}</w:p>")
     documento = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -48,6 +61,21 @@ def test_tab_e_quebra_manual():
 
 def test_nao_confunde_w_top():
     assert "top" not in extrair_texto(docx_de([["Lá"]], com_borda=True))
+
+
+def test_parada_de_tabulacao_nao_vira_espaco():
+    d = docx_de([["E", ("tab",), "D"], ["E"]], com_tabs=True)
+    assert extrair_texto(d) == "E       D\nE"
+
+
+def test_quebra_de_pagina_nao_divide_a_linha():
+    d = docx_de([["E", ("br", "page"), "D"], ["a", ("br", "textWrapping"), "b"]])
+    assert extrair_texto(d) == "ED\na\nb"
+
+
+def test_caixa_de_texto_nao_duplica():
+    d = docx_de([["Antes", ("caixa", "Dentro")]])
+    assert extrair_texto(d).count("Dentro") == 1
 
 
 def test_arquivo_que_nao_e_docx():

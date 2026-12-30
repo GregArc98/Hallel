@@ -11,16 +11,25 @@ class DocxIlegivel(Exception):
     """O arquivo não é um .docx que dê para ler."""
 
 
-def _texto_do_paragrafo(p: ElementTree.Element) -> str:
+def _coletar(no: ElementTree.Element) -> str:
+    """Texto dos w:r debaixo de `no`, sem entrar em w:pPr nem em parágrafos aninhados."""
     texto = ""
-    for el in p.iter():
-        if el.tag == f"{W}t":
-            texto += el.text or ""
-        elif el.tag == f"{W}tab":
-            texto += "\t"
-        elif el.tag == f"{W}br":
-            texto += "\n"
-    return "\n".join(linha.expandtabs(8) for linha in texto.split("\n"))
+    for filho in no:
+        if filho.tag == f"{W}r":
+            for item in filho:  # só filhos diretos do run (w:tabs/w:tab de w:pPr ficam de fora)
+                if item.tag == f"{W}t":
+                    texto += item.text or ""
+                elif item.tag == f"{W}tab":
+                    texto += "\t"
+                elif item.tag == f"{W}br" and item.get(f"{W}type") in (None, "textWrapping"):
+                    texto += "\n"
+        elif filho.tag not in (f"{W}pPr", f"{W}p"):
+            texto += _coletar(filho)  # w:hyperlink, w:ins, w:smartTag...
+    return texto
+
+
+def _texto_do_paragrafo(p: ElementTree.Element) -> str:
+    return "\n".join(linha.expandtabs(8) for linha in _coletar(p).split("\n"))
 
 
 def extrair_texto(conteudo: bytes) -> str:
