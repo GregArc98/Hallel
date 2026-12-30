@@ -18,6 +18,11 @@ MENSAGENS = {
     "token": "Este link já foi usado ou expirou. Peça um novo.",
     "codigo": "Confira o código do convite.",
     "funcao_ids": "Escolha pelo menos uma função.",
+    "titulo": "Escreva o título (até 200 letras).",
+    "tom": "Confira o tom (ex.: E, F#m, Bb).",
+    "cifra": "Escreva a cifra.",
+    "arquivos": "Envie no máximo 60 arquivos por vez.",
+    "artista": "O artista pode ter até 120 letras.",
 }
 NOME_DA_FUNCAO = "Escreva o nome da função (até 60 letras)."
 

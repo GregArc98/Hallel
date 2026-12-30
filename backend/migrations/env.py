@@ -7,6 +7,7 @@ from hallel.config import get_settings
 from hallel.contas import modelos as _modelos_contas  # noqa: F401
 from hallel.db import Base
 from hallel.ministerios import modelos as _modelos_ministerios  # noqa: F401
+from hallel.repertorio import modelos as _modelos_repertorio  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

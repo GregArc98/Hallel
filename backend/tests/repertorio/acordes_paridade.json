@@ -1,0 +1,33 @@
+{
+  "acordes": [
+    "E", "D/E", "A/E", "F#m", "B", "B7", "C#m", "B/A", "E/G#", "E7/D", "A", "A#",
+    "C#7(9-)", "B7(#9)", "F#m7b5", "Em7b5", "B7(4/9)", "A#7(5+)", "A4(6)", "Bb5", "A5/E",
+    "Bb5/F", "E7M/G#", "G7M", "A7M", "G2", "Bm7", "F#7"
+  ],
+  "nao_acordes": [
+    "Jesus", "agradecer-Te", "Convosco", "2x", "(", ")", "Tom:", "E7(", "No", "serviço", "H",
+    "Rei", "amor", "de"
+  ],
+  "linhas_de_acordes": [
+    "       E  D/E   A/E",
+    "( Bm  F#m  Bm  G7M  D  F#m  G7M ) 2x",
+    "( E  A  C#m  B )2x",
+    "E     E7 (E F# G E/G#)",
+    "(Em  G7M  A  C  D)",
+    "Cm  Bb5  Gm 3x",
+    "A5/E  Bb5/F 4x",
+    "E/B                   (B G# F# A#7(5+))",
+    "E7M/G#   C#7(9-)  F#7     B7(#9)",
+    "(E  A)2x",
+    "E7(9)2x  A"
+  ],
+  "nao_linhas": [
+    "A Jesus",
+    "E agradecer-Te",
+    "2x",
+    "( )",
+    "No serviço do meu Rei",
+    "   ",
+    "Tom: E"
+  ]
+}
