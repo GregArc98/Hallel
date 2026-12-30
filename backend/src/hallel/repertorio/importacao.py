@@ -7,13 +7,19 @@ from hallel.repertorio.cifra import eh_linha_de_acordes
 from hallel.repertorio.docx import DocxIlegivel, extrair_texto
 from hallel.repertorio.tons import normalizar_tom
 
-_NOME = re.compile(r"(?i)^(.*?)\s*-\s*TOM\s+(\S+)\s*$")
+_NOME = re.compile(r"(?i)^(.*?)\s*-\s*TOM\s+(\S+)(?:\s*\(\d+\))?\s*$")
 _LINHA_TOM = re.compile(r"(?i)^\s*tom\s*:\s*(\S+)")
 _SECAO = re.compile(r"^\s*\[.+?\]\s*(.*)$")
 
 
 @dataclass
 class ArquivoLido:
+    """cifra None = nada foi lido; motivo None = pode ser salvo.
+
+    Nas falhas depois da leitura, cifra traz o texto lido; tom traz o tom bruto se for inválido
+    e o normalizado nos outros casos (None se não houver tom válido).
+    """
+
     nome: str
     titulo: str
     tom: str | None
@@ -60,20 +66,19 @@ def _tem_acordes(cifra: str) -> bool:
 def ler_arquivo(nome: str, conteudo: bytes) -> ArquivoLido:
     titulo, tom_do_nome = titulo_e_tom_do_nome(nome)
 
-    def falha(motivo: str, tom: str | None = None) -> ArquivoLido:
-        return ArquivoLido(nome, titulo, tom, None, motivo)
-
     try:
         texto = extrair_texto(conteudo)
     except DocxIlegivel:
-        return falha("Não consegui ler este arquivo. Ele é um .docx?")
+        return ArquivoLido(
+            nome, titulo, None, None, "Não consegui ler este arquivo. Ele é um .docx?"
+        )
     tom_bruto, cifra = separar_cabecalho(texto)
     tom_bruto = tom_bruto or tom_do_nome
     if not tom_bruto:
-        return falha("Não achei a linha “Tom:”")
+        return ArquivoLido(nome, titulo, None, cifra, "Não achei a linha “Tom:”")
     tom = normalizar_tom(tom_bruto)
     if tom is None:
-        return falha(f"O tom “{tom_bruto}” não é válido.")
+        return ArquivoLido(nome, titulo, tom_bruto, cifra, f"O tom “{tom_bruto}” não é válido.")
     if not _tem_acordes(cifra):
-        return falha("Não achei nenhuma linha de acordes.", tom)
+        return ArquivoLido(nome, titulo, tom, cifra, "Não achei nenhuma linha de acordes.")
     return ArquivoLido(nome, titulo, tom, cifra, None)

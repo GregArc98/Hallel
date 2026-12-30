@@ -82,3 +82,17 @@ def test_felicidade_real():
     assert a.titulo == "Felicidade no Serviço - 410 CC"
     assert a.tom == "E" and a.motivo is None
     assert a.cifra.startswith("[Intro]")
+
+
+def test_falhas_devolvem_o_que_foi_lido():
+    sem_tom = ler_arquivo("X.docx", docx_de([["[Intro] E"]]))
+    assert (sem_tom.tom, sem_tom.cifra) == (None, "[Intro] E")
+    invalido = ler_arquivo("X.docx", docx_de([["Tom: H"], ["[Intro] E"]]))
+    assert (invalido.tom, invalido.cifra) == ("H", "[Intro] E")
+    sem_acordes = ler_arquivo("X.docx", docx_de([["Tom: gb"], ["só letra"]]))
+    assert (sem_acordes.tom, sem_acordes.cifra) == ("F#", "só letra")
+    assert ler_arquivo("X.docx", b"pdf?").cifra is None
+
+
+def test_marca_de_copia_no_nome():
+    assert titulo_e_tom_do_nome("X - TOM E (1).docx") == ("X", "E")
