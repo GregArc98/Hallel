@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { blocos, estrofes, gruposDoPar } from "./blocos";
+
+const FELICIDADE =
+  "[Intro] E  D/E  E  D/E\n" +
+  "E  D/E  E  D/E  A/E\n" +
+  "\n" +
+  "[Estrofe 1]\n" +
+  "       E\n" +
+  "No serviço do meu Rei eu sou feliz\n" +
+  "     F#m    B           E    B7\n" +
+  "Satisfeito, abençoado";
+
+describe("blocos", () => {
+  it("acorde no meio da palavra abre segmento", () => {
+    expect(gruposDoPar("     F#m", "Satisfeito, abençoado")[0]).toEqual([
+      { acorde: null, texto: "Satis" },
+      { acorde: "F#m", texto: "feito," },
+    ]);
+  });
+  it("acorde depois do fim da letra vira grupo próprio", () => {
+    const g = gruposDoPar("     E", "Fim");
+    expect(g.at(-1)).toEqual([{ acorde: "E", texto: " " }]);
+  });
+  it("blocos da Felicidade", () => {
+    expect(blocos(FELICIDADE).map((b) => b.tipo)).toEqual(["secao", "acordes", "vazio", "secao", "par", "par"]);
+    expect(blocos(FELICIDADE)[0]).toEqual({ tipo: "secao", nome: "Intro", acordes: ["E", "D/E", "E", "D/E"] });
+  });
+  it("texto depois da seção que não é acorde vira letra", () => {
+    expect(blocos("[Coro] Todos juntos")).toEqual([
+      { tipo: "secao", nome: "Coro", acordes: [] },
+      { tipo: "letra", texto: "Todos juntos" },
+    ]);
+  });
+  it("estrofes pulam a Intro", () => {
+    expect(estrofes(FELICIDADE)[0].secao).toBe("Estrofe 1");
+    expect(estrofes(FELICIDADE)[0].linhas).toEqual(["No serviço do meu Rei eu sou feliz", "Satisfeito, abençoado"]);
+  });
+});
