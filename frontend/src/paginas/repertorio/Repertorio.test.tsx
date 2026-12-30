@@ -84,3 +84,9 @@ test("Erro ao carregar vira aviso", async () => {
   montar(<Repertorio />, "/repertorio", "/repertorio");
   expect(await screen.findByRole("alert")).toHaveTextContent("Deu ruim.");
 });
+
+test("Enquanto a lista carrega, mostra Carregando…", async () => {
+  simularApi(() => new Promise<Response>(() => {}) as unknown as Response, como("membro"));
+  montar(<Repertorio />, "/repertorio", "/repertorio");
+  expect(await screen.findByRole("status")).toHaveTextContent("Carregando…");
+});

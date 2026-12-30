@@ -45,6 +45,7 @@ export function Repertorio() {
   return (
     <Casca titulo="Repertório">
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      {!musicas && !erro && <p role="status" className="contagem-musicas">Carregando…</p>}
       {musicas && musicas.length === 0 && (
         <p className="contagem-musicas">
           {lider ? "Nenhuma música ainda. Toque em + Música para começar." : "O líder ainda não cadastrou músicas."}

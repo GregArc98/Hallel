@@ -8,6 +8,7 @@ import { EsqueciSenha } from "./paginas/EsqueciSenha";
 import { Inicio } from "./paginas/Inicio";
 import { Membros } from "./paginas/lider/Membros";
 import { RedefinirSenha } from "./paginas/RedefinirSenha";
+import { Musica } from "./paginas/repertorio/Musica";
 import { Repertorio } from "./paginas/repertorio/Repertorio";
 import { RotaProtegida } from "./sessao/RotaProtegida";
 
@@ -25,6 +26,7 @@ export default function App() {
       <Route path="/ministerio/aguardando" element={<RotaProtegida exigeMinisterio={false}><AguardandoAprovacao /></RotaProtegida>} />
       <Route path="/lider/membros" element={<RotaProtegida><Membros /></RotaProtegida>} />
       <Route path="/repertorio" element={<RotaProtegida><Repertorio /></RotaProtegida>} />
+      <Route path="/repertorio/:id" element={<RotaProtegida><Musica /></RotaProtegida>} />
     </Routes>
   );
 }
