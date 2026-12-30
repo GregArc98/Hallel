@@ -23,12 +23,27 @@ import send from "@material-symbols/svg-400/rounded/send.svg?raw";
 import share from "@material-symbols/svg-400/rounded/share.svg?raw";
 import visibility from "@material-symbols/svg-400/rounded/visibility.svg?raw";
 import visibilityOff from "@material-symbols/svg-400/rounded/visibility_off.svg?raw";
+import libraryMusic from "@material-symbols/svg-400/rounded/library_music.svg?raw";
+import arrowBack from "@material-symbols/svg-400/rounded/arrow_back.svg?raw";
+import add from "@material-symbols/svg-400/rounded/add.svg?raw";
+import remove from "@material-symbols/svg-400/rounded/remove.svg?raw";
+import search from "@material-symbols/svg-400/rounded/search.svg?raw";
+import uploadFile from "@material-symbols/svg-400/rounded/upload_file.svg?raw";
+import contentPaste from "@material-symbols/svg-400/rounded/content_paste.svg?raw";
+import error from "@material-symbols/svg-400/rounded/error.svg?raw";
+import checkCircle from "@material-symbols/svg-400/rounded/check_circle.svg?raw";
+import excluir from "@material-symbols/svg-400/rounded/delete.svg?raw";
+import audioFile from "@material-symbols/svg-400/rounded/audio_file.svg?raw";
+import download from "@material-symbols/svg-400/rounded/download.svg?raw";
+import playArrow from "@material-symbols/svg-400/rounded/play_arrow.svg?raw";
+import pause from "@material-symbols/svg-400/rounded/pause.svg?raw";
 
 const SVGS = {
   cake, hourglass_top: hourglassTop, lock, lock_reset: lockReset, mail, person,
   check, close, content_copy: contentCopy, edit, event_upcoming: eventUpcoming, groups, home, key, logout, menu,
   more_vert: moreVert, person_add: personAdd, person_remove: personRemove, send, share, visibility,
   visibility_off: visibilityOff,
+  library_music: libraryMusic, arrow_back: arrowBack, add, remove, search, upload_file: uploadFile, content_paste: contentPaste, error, check_circle: checkCircle, delete: excluir, audio_file: audioFile, download, play_arrow: playArrow, pause,
 };
 
 export type NomeIcone = keyof typeof SVGS;

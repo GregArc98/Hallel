@@ -32,6 +32,27 @@
 .abas__item[aria-current="page"] .abas__indicador { background: var(--cor-recipiente-secundario); color: var(--cor-sobre-recipiente-secundario); }
 .abas__item[aria-current="page"] .abas__rotulo { font-weight: 700; }
 
+/* ---------- Repertório: busca, contagem, tom na lista e botão flutuante ---------- */
+.barra-superior__acoes { margin-left: auto; display: flex; align-items: center; flex: none; }
+.busca {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 20px; border-radius: 28px;
+  background: var(--cor-superficie-alta); color: var(--cor-texto-suave);
+}
+.busca:focus-within { outline: 2px solid var(--cor-primaria); outline-offset: 2px; }
+.busca__campo { flex: 1; min-width: 0; min-height: var(--alvo-minimo); border: 0; background: transparent; color: var(--cor-texto); font: inherit; outline: none; }
+.busca__campo::placeholder { color: var(--cor-texto-suave); }
+.contagem-musicas { margin: var(--espaco-4) var(--espaco-1) var(--espaco-2); font: var(--texto-apoio); color: var(--cor-texto-suave); }
+.lista__link { color: inherit; text-decoration: none; }
+.tom-lista { flex: none; min-width: 48px; text-align: center; font: 600 1.25rem/1 var(--fonte); color: var(--cor-tom); padding-right: var(--espaco-3); }
+/* Acima da barra de abas (80px) no celular; no trilho lateral (≥600px) fica no canto. */
+.fab {
+  position: fixed; right: 16px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 11;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 16px;
+  background: var(--cor-recipiente-primario); color: var(--cor-sobre-recipiente-primario); font: var(--texto-rotulo);
+  box-shadow: var(--sombra-3); cursor: pointer;
+}
+@media (min-width: 600px) { .fab { right: 24px; bottom: 24px; } }
+
 /* ---------- Véu e menu lateral (gaveta modal do M3) ---------- */
 .veu { position: fixed; inset: 0; z-index: 20; background: rgb(0 0 0 / 0.4); animation: aparecer 200ms ease-out; }
 .gaveta {

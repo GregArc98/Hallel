@@ -57,9 +57,34 @@ test("Líder vê as abas Início e Ministério, com a atual marcada", async () =
   expect(within(nav).getByRole("link", { name: "Ministério" })).toHaveAttribute("href", "/lider/membros");
 });
 
-test("Membro não vê barra de abas (só há um destino)", async () => {
+test("Membro vê as abas Início e Repertório, sem Ministério", async () => {
   simularApi(() => json(204), comoMembro);
   montar(<Casca titulo="t">x</Casca>, "/", "/");
-  await screen.findByRole("button", { name: "Abrir menu" });
-  expect(screen.queryByRole("navigation", { name: "Navegação principal" })).not.toBeInTheDocument();
+  const nav = await screen.findByRole("navigation", { name: "Navegação principal" });
+  expect(within(nav).getByRole("link", { name: "Repertório" })).toHaveAttribute("href", "/repertorio");
+  expect(within(nav).queryByRole("link", { name: "Ministério" })).not.toBeInTheDocument();
+});
+
+test("Aba Repertório fica ativa também nas telas de dentro", async () => {
+  simularApi(() => json(204), comoMembro);
+  montar(<Casca titulo="t">x</Casca>, "/repertorio/:id", "/repertorio/5");
+  const nav = await screen.findByRole("navigation", { name: "Navegação principal" });
+  expect(within(nav).getByRole("link", { name: "Repertório" })).toHaveAttribute("aria-current", "page");
+  expect(within(nav).getByRole("link", { name: "Início" })).not.toHaveAttribute("aria-current");
+});
+
+test("Com voltar, a seta Voltar leva ao caminho, as ações aparecem e o subtítulo troca", async () => {
+  simularApi(() => json(204), comoMembro);
+  montar(
+    <Casca titulo="Noite de Paz" voltar="/repertorio" subtitulo="Cantor Cristão" acoes={<button type="button">Mais</button>}>x</Casca>,
+    "/musica", "/musica",
+  );
+  const voltar = await screen.findByRole("link", { name: "Voltar" });
+  expect(voltar).toHaveAttribute("href", "/repertorio");
+  expect(screen.queryByRole("button", { name: "Abrir menu" })).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Mais" })).toBeInTheDocument();
+  expect(screen.getByText("Cantor Cristão")).toBeInTheDocument();
+  expect(screen.queryByText("Louvor PIBSC")).not.toBeInTheDocument();
+  await userEvent.click(voltar);
+  expect(await screen.findByText("local:/repertorio")).toBeInTheDocument();
 });
