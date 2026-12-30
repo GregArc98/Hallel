@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ApiErro } from "../../api/cliente";
 import { criarMusica, obterMusica, salvarMusica } from "../../api/repertorio";
@@ -55,6 +55,13 @@ function Editor({ id }: { id: number | null }) {
     };
   }, [id, editando, valido]);
 
+  const avisoErro = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!erro) return;
+    avisoErro.current?.focus();
+    avisoErro.current?.scrollIntoView?.({ block: "nearest" });
+  }, [erro]);
+
   const destinoCancelar = editando ? `/repertorio/${id}` : falha ? "/repertorio/envio" : "/repertorio";
 
   async function salvar() {
@@ -65,11 +72,14 @@ function Editor({ id }: { id: number | null }) {
       if (editando) {
         await salvarMusica(id, dados);
         navigate(`/repertorio/${id}`);
-      } else if (mid !== undefined) {
+      } else if (mid === undefined) {
+        setErro("Não achei o seu ministério. Entre de novo.");
+        setSalvando(false);
+      } else {
         const criada = await criarMusica(mid, dados);
         if (falha) {
           const envio = lerEnvio();
-          if (envio) gravarEnvio({ ...envio, salvas: envio.salvas + 1, falhas: envio.falhas.filter((f) => f.nome !== falha.nome) });
+          if (envio) gravarEnvio({ ...envio, salvas: envio.salvas + 1, falhas: envio.falhas.filter((f) => f.id !== falha.id) });
           else sessionStorage.removeItem(CHAVE_ENVIO);
           navigate("/repertorio/envio");
         } else {
@@ -87,7 +97,7 @@ function Editor({ id }: { id: number | null }) {
 
   return (
     <Casca titulo={titulos} subtitulo="" voltar={destinoCancelar}>
-      {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      {erro && <div ref={avisoErro} tabIndex={-1} className="aviso-foco"><Aviso tipo="erro">{erro}</Aviso></div>}
       {carregado && (
         <>
           <Campo rotulo="Título" value={titulo} maxLength={200} onChange={(e) => setTitulo(e.target.value)} />

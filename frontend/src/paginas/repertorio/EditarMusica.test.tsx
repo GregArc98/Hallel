@@ -45,7 +45,9 @@ test("Um 409 mostra o aviso no topo e mantém o que foi digitado", async () => {
   montar(<EditarMusica />, "/repertorio/nova", "/repertorio/nova");
   await userEvent.type(await screen.findByLabelText("Título"), "Noite de Paz");
   await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Já existe uma música com esse título");
+  const alerta = await screen.findByRole("alert");
+  expect(alerta).toHaveTextContent("Já existe uma música com esse título");
+  expect(alerta.parentElement).toHaveFocus();
   expect(screen.getByLabelText("Título")).toHaveValue("Noite de Paz");
   expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
 });
@@ -70,4 +72,12 @@ test("Cancelar volta à lista", async () => {
   montar(<EditarMusica />, "/repertorio/nova", "/repertorio/nova");
   await userEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
   expect(await screen.findByText("local:/repertorio")).toBeInTheDocument();
+});
+
+test("Sem ministério ativo, Salvar mostra erro e volta a ficar habilitado", async () => {
+  simularApi(() => json(200, {}), { ...eu, ministerios: [] });
+  montar(<EditarMusica />, "/repertorio/nova", "/repertorio/nova");
+  await userEvent.click(await screen.findByRole("button", { name: "Salvar" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Não achei o seu ministério. Entre de novo.");
+  expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
 });

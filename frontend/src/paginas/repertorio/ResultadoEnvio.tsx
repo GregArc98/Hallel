@@ -24,7 +24,7 @@ export function ResultadoEnvio() {
               <p className="contagem-musicas">{falhas.length === 1 ? "1 arquivo não entrou" : `${falhas.length} arquivos não entraram`}</p>
               <ul className="lista">
                 {falhas.map((f) => (
-                  <li key={f.nome} className="lista__item">
+                  <li key={f.id} className="lista__item">
                     <div className="lista__linha">
                       <div className="lista__texto">
                         <div className="lista__nome">{f.nome}</div>

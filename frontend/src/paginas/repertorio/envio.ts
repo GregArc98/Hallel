@@ -1,6 +1,6 @@
 import type { FalhaImportacao } from "../../api/repertorio";
 
-export type FalhaSaida = FalhaImportacao;
+export type FalhaSaida = FalhaImportacao & { id: string };
 export type EnvioSalvo = { salvas: number; total: number; falhas: FalhaSaida[] };
 
 export const CHAVE_ENVIO = "hallel:envio";
@@ -8,7 +8,10 @@ export const CHAVE_ENVIO = "hallel:envio";
 export function lerEnvio(): EnvioSalvo | null {
   try {
     const bruto = sessionStorage.getItem(CHAVE_ENVIO);
-    return bruto ? (JSON.parse(bruto) as EnvioSalvo) : null;
+    if (!bruto) return null;
+    const v = JSON.parse(bruto) as Partial<EnvioSalvo> | null;
+    if (!v || typeof v.salvas !== "number" || typeof v.total !== "number" || !Array.isArray(v.falhas)) return null;
+    return { salvas: v.salvas, total: v.total, falhas: v.falhas.map((f, i) => ({ ...f, id: f.id ?? `f${i}` })) };
   } catch {
     return null;
   }

@@ -19,7 +19,7 @@ const eu: Eu = {
 const envio: EnvioSalvo = {
   salvas: 1,
   total: 2,
-  falhas: [{ nome: "Grande É o Senhor.docx", motivo: "Não achei a linha “Tom:”", titulo: "Grande É o Senhor", tom: null, cifra: "E\nGrande é o Senhor" }],
+  falhas: [{ id: "f0", nome: "Grande É o Senhor.docx", motivo: "Não achei a linha “Tom:”", titulo: "Grande É o Senhor", tom: null, cifra: "E\nGrande é o Senhor" }],
 };
 
 function Local() {
@@ -84,4 +84,57 @@ test("Corrigir abre o editor com o título; salvar faz o POST, tira a falha e vo
     corpo: { titulo: "Grande É o Senhor", artista: null, tom: "E", cifra: "E\nGrande é o Senhor" },
   });
   expect(JSON.parse(sessionStorage.getItem("hallel:envio")!)).toEqual({ salvas: 2, total: 2, falhas: [] });
+});
+
+test("Corrigir com tom inválido cru e cifra nula abre o editor com Tom H e cifra vazia", async () => {
+  simularApi(() => json(200, {}), eu);
+  sessionStorage.setItem("hallel:envio", JSON.stringify({
+    salvas: 0, total: 1,
+    falhas: [{ id: "f0", nome: "x.docx", motivo: "O tom “H” não é válido.", titulo: "X", tom: "H", cifra: null }],
+  }));
+  render(
+    <MemoryRouter initialEntries={["/repertorio/envio"]}>
+      <SessaoProvider>
+        <Routes>
+          <Route path="/repertorio/envio" element={<ResultadoEnvio />} />
+          <Route path="/repertorio/nova" element={<EditarMusica />} />
+        </Routes>
+      </SessaoProvider>
+    </MemoryRouter>,
+  );
+  await userEvent.click(await screen.findByRole("button", { name: "Corrigir" }));
+  expect(screen.getByLabelText("Tom")).toHaveValue("H");
+  expect(screen.getByLabelText("Cifra")).toHaveValue("");
+});
+
+test("Dois arquivos de mesmo nome: corrigir um mantém o outro", async () => {
+  const chamadas = simularApi(() => json(201, { id: 9, titulo: "X", artista: null, tom_original: "E", cifra: "" }), eu);
+  const f = (id: string) => ({ id, nome: "x.docx", motivo: "m", titulo: "X", tom: "E", cifra: "E" });
+  sessionStorage.setItem("hallel:envio", JSON.stringify({ salvas: 0, total: 2, falhas: [f("f0"), f("f1")] }));
+  render(
+    <MemoryRouter initialEntries={["/repertorio/envio"]}>
+      <SessaoProvider>
+        <Routes>
+          <Route path="/repertorio/envio" element={<ResultadoEnvio />} />
+          <Route path="/repertorio/nova" element={<EditarMusica />} />
+        </Routes>
+      </SessaoProvider>
+    </MemoryRouter>,
+  );
+  await userEvent.click((await screen.findAllByRole("button", { name: "Corrigir" }))[0]);
+  await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+  expect(await screen.findByText("1 arquivo não entrou")).toBeInTheDocument();
+  expect(chamadas.length).toBeGreaterThan(0);
+  expect(JSON.parse(sessionStorage.getItem("hallel:envio")!).falhas.map((x: { id: string }) => x.id)).toEqual(["f1"]);
+});
+
+test("Envio guardado com formato inválido é tratado como vazio", async () => {
+  simularApi(() => json(200, {}), eu);
+  sessionStorage.setItem("hallel:envio", JSON.stringify({ salvas: "1" }));
+  render(
+    <MemoryRouter initialEntries={["/repertorio/envio"]}>
+      <SessaoProvider><Routes><Route path="/repertorio/envio" element={<ResultadoEnvio />} /></Routes></SessaoProvider>
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText("Nenhum envio recente.")).toBeInTheDocument();
 });

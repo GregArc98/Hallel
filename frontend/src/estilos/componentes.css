@@ -357,7 +357,9 @@ main.tela-conta__painel {
 .lista--sem-fundo { background: transparent; }
 .lista__botao { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
 .lista__botao:disabled { opacity: 0.6; cursor: default; }
-.lista__apoio--erro { color: var(--cor-erro); display: inline-flex; align-items: center; gap: 4px; }
+.lista__apoio--erro { color: var(--cor-erro); display: flex; align-items: flex-start; gap: 6px; }
+.lista__apoio--erro .icone { flex: none; width: 20px; height: 20px; margin-top: 0.05em; }
+.aviso-foco { outline: none; scroll-margin: var(--espaco-4); }
 .envio-ok { display: flex; align-items: center; gap: 10px; }
 .botao--topo { margin-top: var(--espaco-5); }
 .dupla { display: grid; grid-template-columns: 1fr 112px; gap: var(--espaco-3); align-items: start; }
