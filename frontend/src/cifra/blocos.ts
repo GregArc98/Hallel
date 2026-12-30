@@ -30,7 +30,7 @@ export function blocos(texto: string): Bloco[] {
       saida.push({ tipo: "vazio" });
     } else if (ehLinhaDeAcordes(linha)) {
       const prox = linhas[i + 1] ?? "";
-      if (prox.trim() && !ehLinhaDeAcordes(prox) && !prox.startsWith("[")) {
+      if (prox.trim() && !ehLinhaDeAcordes(prox) && !SECAO.test(prox)) {
         saida.push({ tipo: "par", linhaAcordes: linha, letra: prox });
         i++;
       } else {

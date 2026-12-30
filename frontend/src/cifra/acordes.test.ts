@@ -11,6 +11,11 @@ describe("acordes", () => {
     expect(transporAcorde("A", 1, "B")).toBe("A#");
     expect(transporAcorde("E", 0, "E")).toBe("E");
   });
+  it("transpõe E#, Fb e B# pela altura real", () => {
+    expect(transporAcorde("E#", 1, "F#")).toBe("F#");
+    expect(transporAcorde("Fb", 1, "F")).toBe("F");
+    expect(transporAcorde("B#", 1, "C#")).toBe("C#");
+  });
   it("transporTom dá a volta e mantém o modo", () => {
     expect(transporTom("E", 1)).toBe("F");
     expect(transporTom("E", -5)).toBe("B");

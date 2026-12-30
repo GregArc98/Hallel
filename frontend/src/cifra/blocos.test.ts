@@ -26,6 +26,11 @@ describe("blocos", () => {
     expect(blocos(FELICIDADE).map((b) => b.tipo)).toEqual(["secao", "acordes", "vazio", "secao", "par", "par"]);
     expect(blocos(FELICIDADE)[0]).toEqual({ tipo: "secao", nome: "Intro", acordes: ["E", "D/E", "E", "D/E"] });
   });
+  it("par e acordes da Felicidade têm o conteúdo certo", () => {
+    const b = blocos(FELICIDADE);
+    expect(b[1]).toEqual({ tipo: "acordes", acordes: ["E", "D/E", "E", "D/E", "A/E"] });
+    expect(b[4]).toEqual({ tipo: "par", linhaAcordes: "       E", letra: "No serviço do meu Rei eu sou feliz" });
+  });
   it("texto depois da seção que não é acorde vira letra", () => {
     expect(blocos("[Coro] Todos juntos")).toEqual([
       { tipo: "secao", nome: "Coro", acordes: [] },

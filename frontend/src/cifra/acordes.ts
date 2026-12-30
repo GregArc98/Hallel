@@ -55,9 +55,8 @@ export function transporTom(tom: string, semitons: number): string {
 }
 
 function transporNota(nota: string, semitons: number, bemol: boolean): string {
-  let i = SUSTENIDOS.indexOf(nota);
-  if (i < 0) i = BEMOIS.indexOf(nota);
-  return (bemol ? BEMOIS : SUSTENIDOS)[(((i + semitons) % 12) + 12) % 12];
+  const base = NOTAS[nota[0]] + (nota[1] === "#" ? 1 : nota[1] === "b" ? -1 : 0);
+  return (bemol ? BEMOIS : SUSTENIDOS)[(((base + semitons) % 12) + 12) % 12];
 }
 
 /** Transpõe um acorde; nos tons com bemol usa bemol, nos outros, sustenido. */
