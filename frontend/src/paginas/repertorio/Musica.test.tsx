@@ -99,3 +99,10 @@ test("Enquanto carrega, mostra Carregando…", async () => {
   abrir("membro", () => new Promise<Response>(() => {}) as unknown as Response);
   expect(await screen.findByRole("status")).toHaveTextContent("Carregando…");
 });
+
+test("Um id que não é número mostra o erro sem chamar a API", async () => {
+  const chamadas = simularApi(() => json(200, musica), como("membro"));
+  montar(<Musica />, "/repertorio/:id", "/repertorio/abc");
+  expect(await screen.findByText("Música não encontrada.")).toBeInTheDocument();
+  expect(chamadas).toEqual([]);
+});

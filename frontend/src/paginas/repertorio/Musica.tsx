@@ -32,12 +32,14 @@ export function Musica() {
 function TelaMusica({ id }: { id: number }) {
   const { eu } = useSessao();
   const lider = eu?.ministerios.find((m) => m.status === "ativo")?.papel === "lider";
+  const valido = Number.isInteger(id) && id > 0;
   const [musica, setMusica] = useState<DadosMusica | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [semitons, setSemitons] = useState(0);
   const [aba, setAba] = useState<Aba>(abaSalva);
 
   useEffect(() => {
+    if (!valido) return;
     let ativo = true;
     obterMusica(id)
       .then((m) => ativo && setMusica(m))
@@ -45,7 +47,7 @@ function TelaMusica({ id }: { id: number }) {
     return () => {
       ativo = false;
     };
-  }, [id]);
+  }, [id, valido]);
 
   function escolher(nova: Aba) {
     setAba(nova);
@@ -59,7 +61,7 @@ function TelaMusica({ id }: { id: number }) {
   if (!musica) {
     return (
       <Casca titulo="Música" voltar="/repertorio">
-        {erro ? <Aviso tipo="erro">{erro}</Aviso> : <p role="status" className="contagem-musicas">Carregando…</p>}
+        {erro || !valido ? <Aviso tipo="erro">{erro ?? "Música não encontrada."}</Aviso> : <p role="status" className="contagem-musicas">Carregando…</p>}
       </Casca>
     );
   }

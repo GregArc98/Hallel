@@ -37,6 +37,14 @@ describe("blocos", () => {
       { tipo: "letra", texto: "Todos juntos" },
     ]);
   });
+  it("uma seção com duas estrofes tem o título só na primeira", () => {
+    const texto = "[Verso]\nE\nLinha um\n\nA\nLinha dois";
+    expect(estrofes(texto)).toEqual([
+      { secao: "Verso", linhas: ["Linha um"] },
+      { secao: null, linhas: ["Linha dois"] },
+    ]);
+  });
+
   it("estrofes pulam a Intro", () => {
     expect(estrofes(FELICIDADE)[0].secao).toBe("Estrofe 1");
     expect(estrofes(FELICIDADE)[0].linhas).toEqual(["No serviço do meu Rei eu sou feliz", "Satisfeito, abençoado"]);

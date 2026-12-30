@@ -84,10 +84,13 @@ export function gruposDoPar(linhaAcordes: string, letra: string): Segmento[][] {
 /** Só a letra, agrupada por seção; as seções sem letra não aparecem. */
 export function estrofes(texto: string): { secao: string | null; linhas: string[] }[] {
   const saida: { secao: string | null; linhas: string[] }[] = [];
-  let secao: string | null = null;
+  let secao: string | null = null; // some depois da primeira estrofe, para o título sair uma vez só
   let atual: string[] = [];
   const fecha = () => {
-    if (atual.length) saida.push({ secao, linhas: atual });
+    if (atual.length) {
+      saida.push({ secao, linhas: atual });
+      secao = null;
+    }
     atual = [];
   };
   for (const b of blocos(texto)) {

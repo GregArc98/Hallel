@@ -32,7 +32,7 @@ export function ControleTom({ tomOriginal, semitons, aoMudar, aba }: Props) {
           <Icone nome="add" />
         </button>
       </div>
-      <p className="tom-nota" aria-live="polite">{nota}</p>
+      <p className="tom-nota">{nota}</p>
       {semitons !== 0 && (
         <button type="button" className="botao botao--texto voltar-original" onClick={() => aoMudar(0)}>
           Voltar ao original
