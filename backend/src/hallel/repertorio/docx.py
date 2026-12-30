@@ -5,6 +5,8 @@ import zipfile
 from xml.etree import ElementTree
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+# espaços que não quebram (U+00A0, U+2007, U+202F) viram espaço comum
+_ESPACOS = str.maketrans({"\u00a0": " ", "\u2007": " ", "\u202f": " "})
 
 
 class DocxIlegivel(Exception):
@@ -42,4 +44,5 @@ def extrair_texto(conteudo: bytes) -> str:
     corpo = raiz.find(f"{W}body")
     if corpo is None:
         raise DocxIlegivel
-    return "\n".join(_texto_do_paragrafo(p) for p in corpo.iter(f"{W}p"))
+    texto = "\n".join(_texto_do_paragrafo(p) for p in corpo.iter(f"{W}p"))
+    return texto.translate(_ESPACOS)

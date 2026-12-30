@@ -6,7 +6,11 @@ ChordPro eles ficam dentro da letra, como [X], e não ocupam largura.
 
 import re
 
-ACORDE = re.compile(r"^[A-G](#|b)?(m|maj|min|dim|aug|sus|add|°|º|\+|\d|\(|\)|M)*(/[A-G](#|b)?)?$")
+ACORDE = re.compile(
+    r"^[A-G](#|b)?(maj|min|dim|aug|sus|add|m|M|°|º|\+|-|\d|#|b|\((?:[0-9#b+\-/]|M)+\))*"
+    r"(/[A-G](#|b)?)?$"
+)
+_REPETICAO = re.compile(r"^(\d+[xX]|[xX]\d+)$")
 
 _SECAO = re.compile(r"^\[(.+?)\]\s*(.*)$")
 _INICIO = re.compile(r"^\{start_of_section: (.*)\}$")
@@ -15,9 +19,37 @@ _ACORDES_NO_TITULO = "{x_acordes_no_titulo}"
 _MARCA = re.compile(r"\[([^\]]*)\]")
 
 
+def _nucleo(pedaco: str) -> tuple[str, str, str]:
+    """Separa os parênteses de fora: "(Bm" -> ("(", "Bm", ""); "A#7(5+))" -> ("", "A#7(5+)", ")").
+
+    Na frente saem "(" e ")" (o ")" cobre um ")2x" colado); atrás sai só o ")" que sobra.
+    """
+    inicio = len(pedaco) - len(pedaco.lstrip("()"))
+    fim = len(pedaco)
+    while fim > inicio and pedaco[fim - 1] == ")":
+        miolo = pedaco[inicio:fim]
+        if miolo.count(")") <= miolo.count("("):
+            break
+        fim -= 1
+    return pedaco[:inicio], pedaco[inicio:fim], pedaco[fim:]
+
+
+def _eh_anotacao(pedaco: str) -> bool:
+    """Parêntese solto ou marca de repetição ("2x", "x3", ")2x")."""
+    miolo = _nucleo(pedaco)[1]
+    return not miolo or bool(_REPETICAO.match(miolo))
+
+
+def _eh_acorde_na_linha(pedaco: str) -> bool:
+    """Acorde, aceitando parênteses de fora como em "(Bm" ou "E/G#)"."""
+    return bool(ACORDE.match(_nucleo(pedaco)[1]))
+
+
 def eh_linha_de_acordes(linha: str) -> bool:
+    """Todo pedaço é acorde ou anotação, e há pelo menos um acorde."""
     pedacos = linha.split()
-    return bool(pedacos) and all(ACORDE.match(p) for p in pedacos)
+    acordes = [_eh_acorde_na_linha(p) for p in pedacos]
+    return any(acordes) and all(a or _eh_anotacao(p) for a, p in zip(acordes, pedacos, strict=True))
 
 
 def tem_acordes(texto: str) -> bool:
@@ -50,12 +82,11 @@ def texto_para_chordpro(texto: str) -> str:
             secao_aberta = True
             saida.append(f"{{start_of_section: {secao.group(1)}}}")
             resto = secao.group(2)
-            if eh_linha_de_acordes(resto):
-                # as colunas contam a partir do início da linha original
+            if resto:
+                # qualquer texto depois do título volta igual: cada pedaço vira [X], com as
+                # colunas contadas a partir do início da linha original
                 saida.append(_ACORDES_NO_TITULO)
                 saida.append(_inserir_acordes("", " " * (len(linha) - len(resto)) + resto))
-            elif resto:
-                saida.append(resto)
         elif eh_linha_de_acordes(linha):
             letra = ""
             if i < len(linhas):

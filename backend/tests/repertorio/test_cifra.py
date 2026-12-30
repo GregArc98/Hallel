@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from hallel.repertorio.cifra import (
     ACORDE,
     chordpro_para_texto,
@@ -73,3 +76,47 @@ def test_secao_sem_acordes():
 
 def test_tem_acordes():
     assert tem_acordes(FELICIDADE) and not tem_acordes("só letra\nsem acorde")
+
+
+PARIDADE = json.loads((Path(__file__).parent / "acordes_paridade.json").read_text("utf-8"))
+
+
+def test_paridade_acordes():
+    assert [a for a in PARIDADE["acordes"] if not ACORDE.match(a)] == []
+    assert [a for a in PARIDADE["nao_acordes"] if ACORDE.match(a)] == []
+
+
+def test_paridade_linhas_de_acordes():
+    assert [x for x in PARIDADE["linhas_de_acordes"] if not eh_linha_de_acordes(x)] == []
+    assert [x for x in PARIDADE["nao_linhas"] if eh_linha_de_acordes(x)] == []
+
+
+def test_marcas_de_repeticao():
+    assert eh_linha_de_acordes("E  A  x2")
+    assert eh_linha_de_acordes("(E  A )2X")
+    assert not eh_linha_de_acordes("x2  (2x)")
+
+
+def test_secao_com_anotacao_ida_e_volta():
+    texto = "[Intro] A D A7M F#m7 Bm7 E A  2X\n[Refrão] 2x\nE\nLá"
+    cp = texto_para_chordpro(texto)
+    assert cp.splitlines()[:6] == [
+        "{start_of_section: Intro}",
+        "{x_acordes_no_titulo}",
+        "        [A]  [D]  [A7M]    [F#m7]     [Bm7]    [E]  [A]   [2X]",
+        "{end_of_section}",
+        "{start_of_section: Refrão}",
+        "{x_acordes_no_titulo}",
+    ]
+    assert cp.splitlines()[6] == "         [2x]"
+    assert chordpro_para_texto(cp) == texto
+
+
+def test_secao_com_texto_qualquer_ida_e_volta():
+    texto = "[Coro] Todos  juntos\nLá"
+    assert chordpro_para_texto(texto_para_chordpro(texto)) == texto
+
+
+def test_linha_com_anotacoes_sobre_a_letra_ida_e_volta():
+    texto = "( E  A  C#m  B )2x\nGlória a Deus\nE     E7 (E F# G E/G#)"
+    assert chordpro_para_texto(texto_para_chordpro(texto)) == texto

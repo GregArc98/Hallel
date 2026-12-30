@@ -69,3 +69,8 @@ def test_felicidade_real():
     # o documento real começa com um parágrafo vazio
     linhas = [linha.strip() for linha in texto.splitlines() if linha.strip()]
     assert linhas[0] == "Tom: E" and "[Intro]" in texto
+
+
+def test_espacos_inquebraveis_viram_espaco():
+    d = docx_de([["E  D/E"], ["No serviço do Rei"]])
+    assert extrair_texto(d) == "E  D/E\nNo serviço do Rei"
